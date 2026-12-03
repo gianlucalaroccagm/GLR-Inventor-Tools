@@ -109,5 +109,19 @@
         GLR Advanced BOM Viewer &mdash; <a href="index.html">User Guide</a>
     </div>
 
+    <script>
+        // Conta in GoatCounter il primo Play di ogni video (evento anonimo, niente cookie)
+        document.querySelectorAll('video').forEach(function (v) {
+            v.addEventListener('play', function () {
+                if (v.dataset.counted) return;
+                v.dataset.counted = '1';
+                var name = v.getAttribute('src').split('/').pop();
+                if (window.goatcounter && window.goatcounter.count) {
+                    window.goatcounter.count({ path: 'video-play/' + name, title: 'Play: ' + name, event: true });
+                }
+            });
+        });
+    </script>
+
 </body>
 </html>

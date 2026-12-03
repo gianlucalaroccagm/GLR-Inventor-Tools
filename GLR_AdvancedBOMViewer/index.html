@@ -256,17 +256,17 @@
             text-decoration: underline;
         }
 
-        /* Formato A4, come il report di Part Compare: sullo schermo un foglio largo come un A4 su fondo grigio */
+        /* Sullo schermo pagina larga e testo piu' grande (Gianluca 03/12: il foglio A4 a schermo si leggeva male);
+           il formato A4 resta per la stampa e il PDF (@media print) */
         @media screen {
-            html {
-                background-color: #e8eaed;
+            body {
+                max-width: 1150px;
+                margin: 2em auto;
+                padding: 0 2em;
             }
 
-            body {
-                max-width: 210mm;
-                margin: 16px auto;
-                padding: 15mm 16mm;
-                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+            p, li, td, th {
+                font-size: 12pt;
             }
         }
 
