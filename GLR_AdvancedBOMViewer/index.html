@@ -7,7 +7,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Guide: GLR Advanced BOM Viewer - v7.1</title>
+    <title>User Guide: GLR Advanced BOM Viewer - v8.0</title>
     <style>
         * {
             margin: 0;
@@ -48,6 +48,13 @@
             width: 125px;
             height: 125px;
             margin-right: 15px;
+        }
+
+        /* Nome del programma sempre su una riga (Gianluca 02/12): prima il nome, sotto 'User Guide' */
+        .title-container h1 {
+            white-space: nowrap;
+            font-size: 22pt;
+            text-align: center;
         }
 
         h1 {
@@ -249,11 +256,75 @@
             text-decoration: underline;
         }
 
+        /* Formato A4, come il report di Part Compare: sullo schermo un foglio largo come un A4 su fondo grigio */
+        @media screen {
+            html {
+                background-color: #e8eaed;
+            }
+
+            body {
+                max-width: 210mm;
+                margin: 16px auto;
+                padding: 15mm 16mm;
+                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+            }
+        }
+
+        /* Finestra stretta (telefono, finestra piccola): niente foglio, tutta la larghezza */
+        @media screen and (max-width: 860px) {
+            html {
+                background-color: #ffffff;
+            }
+
+            body {
+                margin: 0 auto;
+                padding: 1em;
+                box-shadow: none;
+            }
+
+            /* su un telefono il titolo intero non ci sta: si rimpicciolisce con la larghezza */
+            .title-container h1 {
+                font-size: clamp(11pt, 3.4vw, 20pt);
+            }
+
+            .header-logo {
+                width: 80px;
+                height: 80px;
+            }
+        }
+
+        @page {
+            size: A4;
+            margin: 15mm 14mm;
+        }
+
         @media print {
             body {
                 max-width: none;
                 margin: 0;
-                padding: 1em;
+                padding: 0;
+                font-size: 10pt;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            /* ogni capitolo su una pagina nuova; le righe di separazione non servono */
+            h2[id^="s"] {
+                break-before: page;
+                margin-top: 0;
+            }
+
+            hr {
+                display: none;
+            }
+
+            img, li, tr {
+                break-inside: avoid;
+            }
+
+            a {
+                color: inherit;
+                text-decoration: none;
             }
 
             .note, .beyond, .workflow-example, table {
@@ -271,7 +342,8 @@
     <div class="title-container">
         <img src="GLR_LOGO_ABV.ico" alt="GLR Logo" class="header-logo">
         <div style="flex: 1; text-align: center;">
-            <h1 style="margin-bottom: 0;">User Guide: GLR Advanced BOM Viewer</h1>
+            <h1 style="margin-bottom: 0;">GLR Advanced BOM Viewer</h1>
+            <div style="font-size: 15pt; font-weight: 400; color: #005A9E; margin-top: 2px;">User Guide</div>
             <div style="font-size: 13pt; font-weight: 600; color: #005A9E; letter-spacing: 0.5px; margin-top: 6px;">
                 Inspect, Compare, Validate, Edit, Report
             </div>
@@ -279,7 +351,7 @@
         <div style="width: 125px;"></div>
     </div>
 
-    <div class="version-info"><strong>Version 7.1</strong> &mdash; User Guide</div>
+    <div class="version-info"><strong>Version 8.0</strong> &mdash; User Guide</div>
 
     <h2>Contents</h2>
     <ul class="toc">
@@ -294,7 +366,7 @@
         <li><a href="#s9">9. Quantities, masses and units</a></li>
         <li><a href="#s10">10. Validation rules and Show only issues</a></li>
         <li><a href="#s11">11. Dashboard and 3D Heatmap</a></li>
-        <li><a href="#s12">12. BOM Compare</a></li>
+        <li><a href="#s12">12. Compare</a></li>
         <li><a href="#s13">13. Export</a></li>
         <li><a href="#s14">14. Presets, Home and session memory</a></li>
         <li><a href="#s15">15. Configuration Editor</a></li>
@@ -312,11 +384,11 @@
     <ul class="features">
         <li><strong>Always open, always in sync</strong> &ndash; Work in the model with the BOM beside it: selection goes both ways, and changes, model states and saves are followed live.
             <span class="vs">Inventor: the Bill of Materials is a dialog you must close to work in the model.</span></li>
-        <li><strong>Three views and a real tree</strong> &ndash; Model Data, Structured and Parts Only, each with its own columns and filters; open sub-assemblies branch by branch, with the main assembly as the first row.
+        <li><strong>Three views and a real tree</strong> &ndash; Model Data, Structured and Parts Only, each with its own columns and layout; open sub-assemblies branch by branch, with the main assembly as the first row.
             <span class="vs">Inventor: no row for the main assembly; Structured and Parts Only must be enabled first.</span></li>
         <li><strong>Find anything in seconds</strong> &ndash; Search with operators for text, numbers, dates and yes/no, several values at once, Excel-style column filters, and Isolate rows to keep just what you selected.
             <span class="vs">Inventor: no filters in the BOM editor.</span></li>
-        <li><strong>Group by anything</strong> &ndash; Group rows by any property, up to three levels (Material &gt; Thickness &gt; Part Number); &lt;Varies&gt; shows where the files of a row disagree.
+        <li><strong>Group by anything</strong> &ndash; Group rows by any column you show, up to three levels (Material &gt; Thickness &gt; Part Number); &lt;Varies&gt; shows where the files of a row disagree.
             <span class="vs">Inventor: grouping only in the drawing parts list.</span></li>
         <li><strong>Edit hundreds of rows at once</strong> &ndash; Paste a column from Excel, give one value to many rows, fix letter case, change material, appearance or BOM Structure on many components: one Undo step per command.
             <span class="vs">Inventor: one cell at a time.</span></li>
@@ -324,8 +396,8 @@
             <span class="vs">Inventor: no value lists, no protected columns.</span></li>
         <li><strong>Validation rules</strong> &ndash; Your company rules (required fields, allowed values, formats, letter case) are checked on every component; Show only issues turns the problems into a work list, also in the 3D model.
             <span class="vs">Inventor: no data checks without iLogic programming.</span></li>
-        <li><strong>BOM Compare</strong> &ndash; Compare with another model state, iAssembly member or assembly file: added, removed and changed rows, value by value, without changing your files.
-            <span class="vs">Inventor: no BOM comparison.</span></li>
+        <li><strong>Four ways to compare</strong> &ndash; Compare with another model state, iAssembly member or assembly file. <em>BOM Compare</em> shows the rows added, removed and changed, value by value; <em>BOM Compare 3D</em> shows the same BOM changes in the model, with the parts moved or changed in shape; <em>Overlay Compare</em> overlays the solids, ignoring names and BOM; <em>Part Compare</em> shows two parts side by side with the material removed and added. Your files are never changed.
+            <span class="vs">Inventor: no BOM comparison, no comparison of two assemblies in 3D.</span></li>
         <li><strong>See your BOM in 3D</strong> &ndash; A pie chart and colors projected on the model by any property or by validation result; click a slice to select its components. Your files are never changed.
             <span class="vs">Inventor: no charts; coloring means changing appearances.</span></li>
         <li><strong>Reports ready to send</strong> &ndash; Excel, HTML and CSV at once, with the look of the grid, thumbnails, notes, item numbering and filters inside the file.
@@ -334,8 +406,9 @@
             <span class="vs">Inventor: masses one file at a time, in the document units.</span></li>
         <li><strong>Your layouts, one click away</strong> &ndash; Presets of all three views, a personal Home layout and the memory of how you left each assembly.
             <span class="vs">Inventor: column setup assembly by assembly.</span></li>
+        <li><strong>Light or dark, like Inventor</strong> &ndash; The window follows Inventor's light or dark theme, or the theme you choose.</li>
         <li><strong>Also for reviewers</strong> &ndash; Read-Only mode for those who only check, and full support for Inventor Read-only Mode: everything works except writing to files.</li>
-        <li><strong>Your settings are safe</strong> &ndash; Every change to your settings keeps a dated backup; updates keep your settings, and factory settings are one command away.</li>
+        <li><strong>Your settings are safe</strong> &ndash; Before your settings are replaced or repaired (update, factory restore, damaged file, preset overwrite) a dated copy goes to the Backups folder; updates keep your settings, and factory settings are one command away.</li>
     </ul>
 
     <hr>
@@ -343,42 +416,54 @@
     <!-- ============================================================ -->
     <h2 id="s2">2. Getting started</h2>
 
-    <h3>2.1 Installation</h3>
+    <h3 id="s2-1">2.1 Installation</h3>
     <ol>
         <li>Close Autodesk Inventor.</li>
         <li>Run the setup file and follow the instructions. Administrator rights are not required.</li>
-        <li>The first time Inventor starts, it may show an <strong>Add-in Manager Security Alert</strong> because the add-in is not signed by Autodesk. Click <strong>Launch Add-in Manager</strong>, select <strong>Advanced BOM Viewer</strong>, tick <strong>Loaded/Unloaded</strong> and <strong>Load Automatically</strong>, then click <strong>OK</strong>.</li>
+        <li>The first time Inventor starts, it may show an <strong>Add-in Manager Security Alert</strong> because the add-in is not signed by Autodesk. Click <strong>Launch Add-in Manager</strong>, select <strong>GLR_AdvancedBOMViewer</strong>, tick <strong>Loaded/Unloaded</strong> and <strong>Load Automatically</strong>, then click <strong>OK</strong>.</li>
     </ol>
-    <p>To uninstall, close Inventor and remove <strong>GLR Advanced BOM Viewer</strong> from Windows <strong>Apps &amp; Features</strong>. To disable it temporarily, untick <strong>Loaded/Unloaded</strong> in the Add-In Manager (<code>Tools</code> tab &rarr; <code>Add-Ins</code>).</p>
+    <p>To uninstall, close Inventor and remove <strong>GLR_Advanced_BOM_Viewer</strong> from Windows <strong>Apps &amp; Features</strong>. To disable it temporarily, untick <strong>Loaded/Unloaded</strong> in the Add-In Manager (<code>Tools</code> tab &rarr; <code>Add-Ins</code>).</p>
 
-    <h3>2.2 Opening the viewer</h3>
+    <h3 id="s2-2">2.2 Opening the viewer</h3>
     <ul>
-        <li>With an assembly open, click the BOM Viewer button in the <strong>Assemble</strong> tab, <strong>GLR Tools</strong> panel.</li>
+        <li>With an assembly open, click <strong>Advanced BOM Viewer</strong> in the <strong>Assemble</strong> tab, <strong>GLR Tools</strong> panel. The <strong>Help</strong> button next to it opens this guide.</li>
         <li>There is one viewer window. Clicking the button again brings it to the front.</li>
         <li>The window closes by itself when you switch to another document or close the assembly; open it again for the new assembly.</li>
-        <li>If the active model state takes its BOM from another model state, BOM Viewer asks whether to activate that one.</li>
+        <li>If the active model state takes its BOM from another model state, BOM Viewer asks whether to activate that one; if you answer No, the window does not open.</li>
     </ul>
 
-    <h3>2.3 The window</h3>
+    <h3 id="s2-3">2.3 The window</h3>
     <ul>
-        <li><strong>Command bar:</strong> <code>Export...</code>, <code>Dashboard</code>, <code>Checker</code>, <code>Multi-level</code>, <code>Presets</code>, <code>Update Mass</code>, <code>↻</code> (refresh), <code>Compare</code>, <code>3D Heatmap</code>, <code>?</code> (this guide).</li>
-        <li><strong>View row:</strong> the three views, <code>Show Primary</code>, <code>Group by</code> and <code>Edit Config</code>.</li>
-        <li><strong>Search row:</strong> search, <code>Show only issues</code>, <code>Isolate rows</code>, <code>Clear Filters</code>.</li>
+        <li><strong>Command bar:</strong> <code>Export</code>, <code>Checker</code>, <code>Dashboard</code>, <code>Update Mass</code>, <code>↻</code> (<em>Refresh Data</em>), <code>3D Heatmap</code>, <code>BOM Compare</code>, <code>BOM Compare 3D</code>, <code>Overlay Compare</code>, <code>Presets</code>, <code>Edit Config</code>, <code>?</code> (<em>Open User Guide</em>, this guide).</li>
+        <li><strong>View row:</strong> the three view buttons (<code>Model Data</code>, <code>Structured</code> with its arrow for Multi-level, <code>Parts Only</code>), <code>Show Primary</code>, <code>Show only issues</code>, <code>Isolate rows</code>, and <code>Group by</code> on the right. When the window is narrow they are shortened to <em>Primary</em>, <em>Issues</em> and <em>Isolate</em>.</li>
+        <li><strong>Search row:</strong> column, operator, value with the search button, and <code>Clear Filters</code> on the right.</li>
         <li><strong>Grid</strong> in the middle, optional <strong>Dashboard</strong> below it, and the <strong>status bar</strong> with the sums at the bottom.</li>
     </ul>
-
-    <h3>2.4 Read-Only and Editor modes</h3>
     <ul>
-        <li>In the Configuration Editor (tab 8, <strong>Editing Mode</strong>) choose <strong>Editor</strong> to edit, or <strong>Read-Only</strong> if you only need to review the BOM.</li>
+        <li>Every command has an icon above its name. When the window gets narrower, the names are hidden and only the icons stay; if even the icons do not fit, the last commands move to the <code>&raquo;</code> menu at the end of the bar. The tooltip always gives the full name.</li>
+        <li>Hold <strong>Alt</strong> and drag a command to move it in the bar. The order is remembered.</li>
+        <li>A pressed button shows that a mode is on (for example a view, <em>Show only issues</em> or <em>Isolate rows</em>). An active comparison is shown in orange.</li>
+    </ul>
+
+    <h3 id="s2-4">2.4 Read-Only and Editor modes</h3>
+    <ul>
+        <li>In the Configuration Editor, tab 9 <em>Application Settings</em>, <strong>Editing Mode</strong>, choose <strong>Editor</strong> to edit, or <strong>Read-Only</strong> if you only need to review the BOM.</li>
         <li>In Read-Only mode only the commands that write to your files are off. Search, filters, grouping, presets, visibility commands, BOM Compare, validation and export all keep working.</li>
         <li>BOM Viewer also runs in <strong>Inventor Read-only Mode</strong>: editing is always off there.</li>
     </ul>
 
-    <h3>2.5 Keeping the view up to date</h3>
+    <h3 id="s2-5">2.5 Keeping the view up to date</h3>
     <ul>
         <li>Changes made with BOM Viewer appear at once. Changes made in Inventor (iProperties, components added or suppressed, model states), and Inventor's Undo and Redo, are picked up automatically.</li>
-        <li>When the data must be read again, the status bar says <em>View out of date</em> and <code>↻</code> turns green: click it.</li>
-        <li>In tab 8 of the Configuration Editor you can set <strong>Synchronization</strong> to <em>Manual</em> if you prefer to refresh yourself.</li>
+        <li>When the data must be read again, the title bar says <em>[View out of date]</em>, the status bar shows a warning and the <code>↻</code> arrow (<em>Refresh Data</em>) turns red: click it. When the view is up to date the arrow is green. The row menu then offers only <em>View out of date - Refresh required</em>.</li>
+        <li>In the Configuration Editor, tab 9 <em>Application Settings</em>, <strong>Synchronization</strong>, <em>Update Mode</em>: <em>Automatic</em> (the default) refreshes in the background a moment after each change; <em>Manual</em> only shows the out-of-date warning and you refresh with <code>↻</code>.</li>
+    </ul>
+
+    <h3 id="s2-6">2.6 Light and dark theme</h3>
+    <ul>
+        <li>BOM Viewer follows the light or dark theme of Inventor: command bar, menus, dialogs, tooltips, Dashboard and title bar. If you change Inventor's theme, the open window follows.</li>
+        <li>To choose yourself, open the Configuration Editor, tab 9 <em>Application Settings</em>, <strong>Appearance</strong>, <strong>Interface Theme</strong>: <em>As Inventor</em>, <em>Light</em> or <em>Dark</em>. The same choice is in the <em>Theme</em> list of the Part Compare window.</li>
+        <li>The grid always stays light, with its usual colors, and so does the Configuration Editor.</li>
     </ul>
 
     <hr>
@@ -386,14 +471,14 @@
     <!-- ============================================================ -->
     <h2 id="s3">3. The three views</h2>
     <ul>
-        <li><strong>Model Data</strong> &ndash; the assembly as in the model browser, like Inventor's Model Data: Phantom and Reference components are real rows with their children. One row per file under each parent.</li>
-        <li><strong>Structured</strong> &ndash; the BOM by levels. Phantom components are dissolved and their children move up; Reference components are left out. Tick <strong>Multi-level</strong> to open sub-assemblies as a tree.</li>
-        <li><strong>Parts Only</strong> &ndash; every part in a flat list. Purchased and Inseparable assemblies count as one row.</li>
+        <li><strong>Model Data</strong> &ndash; the assembly as in the model browser, like Inventor's Model Data: Phantom and Reference components are real rows with their children. One row per file and BOM Structure under each parent, as in Inventor.</li>
+        <li><strong>Structured</strong> &ndash; the BOM by levels. Phantom components are dissolved and their children move up; Reference components are left out. Click the arrow of the <strong>Structured</strong> button and choose <em>All levels (Multi-level)</em> to open sub-assemblies as a tree, or <em>First level</em> to go back.</li>
+        <li><strong>Parts Only</strong> &ndash; every part in a flat list. Purchased and Inseparable assemblies count as one row; Purchased components inside an Inseparable assembly are listed too, as in Inventor.</li>
     </ul>
-    <p>Each view remembers its own columns, widths, filters, search, grouping, sorting and open branches. Switching view is immediate, and the components selected in the model stay selected.</p>
+    <p>Each view remembers its own columns, widths, filters, search (only in the single-level views), grouping, sorting and open branches. Switching view is immediate, and the components selected in the model stay selected.</p>
 
     <h4>Show Primary</h4>
-    <p>Available in Structured: shows the main assembly as the first row, with its iProperties. You can edit them and the rules check them.</p>
+    <p>Available in every view: shows the main assembly as the first row, with its iProperties. You can edit them and the rules check them. In the comparisons the main row is always shown, because it carries the summary of the comparison.</p>
 
     <h4>Tree views (Structured Multi-level and Model Data)</h4>
     <ul>
@@ -416,43 +501,43 @@
     <!-- ============================================================ -->
     <h2 id="s4">4. The grid</h2>
 
-    <h3>4.1 Columns</h3>
+    <h3 id="s4-1">4.1 Columns</h3>
     <ul>
-        <li>Right-click a column header for <em>Remove Column</em>, <em>Add Column...</em>, filters, sorting and <em>Edit Column Configuration...</em></li>
+        <li>Right-click a column header for <em>Remove Column</em>, <em>Add Column...</em>, <em>Add filter</em> / <em>Edit filter</em>, <em>Clear filter</em>, <em>Sort Ascending</em>, <em>Sort Descending</em>, <em>Clear All Sorting</em> and <em>Reset columns</em> (back to the columns of your Home for this view).</li>
         <li><strong>Add Column...</strong> lists the properties not yet shown, with a search box and multiple selection. New columns are inserted where you clicked. The <code>+</code> button creates a new custom iProperty on the spot.</li>
-        <li>Drag a header to move a column; drag its border to resize it. Double-click the border of the first column in tree views to fit indents and icons.</li>
+        <li>Drag a header to move a column: a blue line shows where it will go, the grid scrolls at the edges and <strong>Esc</strong> cancels. Drag its border to resize it. Double-click the border of the first column to fit indents and icons.</li>
         <li>Header icons: 🔒 protected column, ☰ column with a value list, ▲▼ sorting, funnel for filters. An italic light-blue header means the values are converted to another unit.</li>
     </ul>
 
-    <h3>4.2 Icons and thumbnails</h3>
+    <h3 id="s4-2">4.2 Icons and thumbnails</h3>
     <ul>
         <li>The first column shows the type of component: part, sheet metal, assembly, weldment, Cable &amp; Harness, tube &amp; pipe, frame, virtual component, group of different files.</li>
         <li>The <em>Component Type</em> column gives the same type as text, in English whatever the language of Inventor, so you can sort, filter, group and export it.</li>
-        <li>A blue arrow ⬆ marks a <em>promoted</em> component (moved up from a Phantom); the tooltip names its parent. A grey frame marks files referenced from the cloud.</li>
+        <li>A blue arrow ⬆ marks a <em>promoted</em> component (moved up from a Phantom); the tooltip names its parent. A gray frame marks files referenced from the cloud.</li>
         <li>The <code>Thumbnail</code> column shows the image of each file. Thumbnails appear all together and are reused when you reopen the window, until the file changes.</li>
         <li>BOM Structure uses Inventor's own icons, in the cell and in its list.</li>
         <li>Virtual parts inside a Cable &amp; Harness assembly have their own icons (wire, cable, ribbon, splice, terminal...).</li>
     </ul>
 
-    <h3>4.3 Sorting</h3>
+    <h3 id="s4-3">4.3 Sorting</h3>
     <ul>
         <li>Click a header to sort; click again to reverse. <strong>Shift+click</strong> more headers to sort by several columns (<code>1▲</code>, <code>2▼</code>...).</li>
         <li>Sorting is natural (<code>Part2</code> before <code>Part10</code>). In tree views each level is sorted inside its parent; the main assembly stays on top.</li>
     </ul>
 
-    <h3>4.4 Selection with the model</h3>
+    <h3 id="s4-4">4.4 Selection with the model</h3>
     <ul>
         <li>Select rows to select their components in the model; select in the model or browser to select the rows. In tree views the branches open to show them.</li>
-        <li>A <strong>grey row border</strong> means only some occurrences of the row are selected in the model; a blue border means all of them. Click the row to select them all.</li>
+        <li>A <strong>gray row border</strong> means only some occurrences of the row are selected in the model; a blue border means all of them. Click the row to select them all.</li>
         <li>If a selected component is not shown by the view (for example hidden by a filter), the status bar says <em>N excluded from BOM view</em>.</li>
-        <li>Arrow keys keep the current column; Shift or Ctrl + arrows extend the selection.</li>
+        <li>Arrow keys keep the current column; Shift + arrows extend the selection.</li>
     </ul>
 
-    <h3>4.5 Row menu (right-click)</h3>
+    <h3 id="s4-5">4.5 Row menu (right-click)</h3>
     <ul>
-        <li><strong>Copy</strong>, <strong>Paste</strong>, <strong>Edit properties...</strong>, <strong>Uppercase</strong>, <strong>Title Case</strong> &ndash; see <a href="#s7">Editing</a>.</li>
+        <li><strong>Copy</strong>, <strong>Paste</strong>, <strong>Edit properties...</strong>, <strong>Uppercase</strong>, <strong>Title Case</strong>, <strong>Replace...</strong> &ndash; see <a href="#s7">Editing</a>.</li>
         <li><strong>Open Selected</strong> &ndash; opens the file of one row.</li>
-        <li><strong>Isolate Selected</strong>, <strong>Show Selected</strong>, <strong>Hide Selected</strong>, <strong>Undo Isolate</strong>, <strong>Show All</strong>, <strong>Hide All</strong>, <strong>Clear Selection</strong>. The command names show how many occurrences they affect.</li>
+        <li><strong>Isolate Selected</strong>, <strong>Show Selected</strong>, <strong>Hide Selected</strong>, <strong>Undo Isolate</strong>, <strong>Select All Occurrences</strong>, <strong>Show All</strong>, <strong>Hide All</strong>, <strong>Clear Selection</strong>. The command names show how many occurrences they affect.</li>
         <li><strong>iProperties...</strong> &ndash; Inventor's iProperties of the selected components, or of the main assembly from its row.</li>
     </ul>
     <div class="beyond">
@@ -463,11 +548,11 @@
         </ul>
     </div>
 
-    <h3>4.6 Status bar and sums</h3>
+    <h3 id="s4-6">4.6 Status bar and sums</h3>
     <ul>
         <li>The status bar shows the number of rows, the selection (<em>N rows selected (M occurrences in model)</em>), the active cell value, its formula and, for a locked cell, the reason.</li>
         <li>The active preset is shown as <em>Layout: name</em> (see <a href="#s14">Presets</a>).</li>
-        <li><strong>Sum Items</strong>, <strong>Sum Qty</strong> and <strong>Sum Mass</strong> work like the Excel status bar: they add up the selected rows, or all rows shown when nothing is selected (only selected rows in tree views). The main assembly row is not counted.</li>
+        <li><strong>Sum Items</strong>, <strong>Sum Qty</strong> and <strong>Sum Mass</strong> work like the Excel status bar: they add up the selected rows, or all rows shown when nothing is selected (only selected rows in tree views). The main assembly row is not counted. During the comparisons the sums are off.</li>
         <li><code>&lt;Error&gt;</code> means the values cannot be added correctly (pieces mixed with lengths, or different units); <code>N/A</code> means some masses are missing: click <em>Sum Mass</em> to calculate them.</li>
         <li>Cell tooltips explain what you see: why a cell does not comply, the values behind <code>&lt;Varies&gt;</code>, unit conflicts, overrides.</li>
     </ul>
@@ -477,30 +562,30 @@
     <!-- ============================================================ -->
     <h2 id="s5">5. Search and filters</h2>
 
-    <h3>5.1 Search</h3>
+    <h3 id="s5-1">5.1 Search</h3>
     <ul>
-        <li>Choose a column (or <code>(All Columns)</code>, the columns shown) and an operator, type the value and press <strong>Enter</strong>. While the search is active the grid follows every change you make.</li>
-        <li>The operators depend on the column: <em>Contains, Starts With, Ends With, Exact Match, Is Empty</em> for text; <em>=, &gt;, &lt;, &gt;=, &lt;=</em> for numbers; <em>On Date, Before, After</em> for dates; <em>Is True, Is False</em> for yes/no.</li>
+        <li>Choose a column (or <code>(All Columns)</code>, the columns shown) and an operator, type the value and press <strong>Enter</strong> or the search button at the end of the box. In yes/no columns the search starts as soon as you choose the operator. While the search is active the grid follows every change you make.</li>
+        <li>The operators depend on the column: <em>Contains, Starts With, Ends With, Exact Match, Is Empty</em> for text (<code>(All Columns)</code> has the same ones without <em>Is Empty</em>); <em>Equals (=), Greater Than (&gt;), Less Than (&lt;), Greater or Equal (&gt;=), Less or Equal (&lt;=)</em> for numbers; <em>On Date, Before, After</em> for dates; <em>Is True (Yes), Is False (No)</em> for yes/no.</li>
         <li>In text columns, separate several values with <code>;</code> (<code>bolt;nut</code>) and use <code>&lt;BLANK&gt;</code> for empty cells. The text found is highlighted.</li>
         <li>Type dates in your Windows date format (shown in the empty box), or pick them with the calendar button next to the box.</li>
-        <li>The red funnel button means a search is active: click it to remove it.</li>
+        <li>While a search is active, the search button becomes a red funnel: click it to remove the search.</li>
         <li>In tree views the search keeps the rows found plus their parents, so you always see where a component sits; the branches open by themselves. Use <code>◀</code> <code>▶</code> to jump between results: <em>N of M</em>.</li>
     </ul>
 
-    <h3>5.2 Column filters</h3>
+    <h3 id="s5-2">5.2 Column filters</h3>
     <ul>
-        <li>Click the funnel in a header to filter like in Excel: tick the values to keep, <code>&lt;BLANK&gt;</code> for empty cells, then <strong>Apply</strong>.</li>
+        <li>Click the funnel in a header to filter like in Excel: tick the values to keep, <code>&lt;BLANK&gt;</code> for empty cells, then <strong>Apply</strong>. Click the funnel again to close the list.</li>
         <li>Filters on different columns work together; the list of each filter shows only the values left by the other filters (<em>Values limited by: ...</em>).</li>
         <li>Column filters are available in Structured (single level) and Parts Only.</li>
     </ul>
 
-    <h3>5.3 Isolate rows</h3>
-    <p>Select some components (in the grid or in the model) and tick <strong>Isolate rows</strong>: only their rows stay, and the list does not change while you click other rows. Untick it to see everything again. The status bar shows <em>Isolated: N occurrences</em>.</p>
+    <h3 id="s5-3">5.3 Isolate rows</h3>
+    <p>Select some components (in the grid or in the model) and press <strong>Isolate rows</strong>: only their rows stay, and the list does not change while you click other rows. Press it again to see everything. The status bar shows <em>Isolated: N occurrences</em>.</p>
 
-    <h3>5.4 Clear Filters and the grid frame</h3>
+    <h3 id="s5-4">5.4 Clear Filters and the grid frame</h3>
     <ul>
         <li><strong>Clear Filters</strong> removes search, column filters, Show only issues, Isolate rows and custom grouping in one click; its tooltip lists what it will clear.</li>
-        <li>A colored frame around the grid tells you that something is filtered: red for filters and search, orange for Show only issues, blue for Isolate rows alone.</li>
+        <li>A colored frame around the grid tells you that something is filtered: red for filters, search and custom grouping, orange for Show only issues, orange-red for both, blue for Isolate rows alone. The border of Clear Filters takes the same color.</li>
     </ul>
 
     <div class="beyond">
@@ -515,10 +600,10 @@
     <!-- ============================================================ -->
     <h2 id="s6">6. Grouping</h2>
     <ul>
-        <li><strong>Group by</strong> joins the rows that share a value. Part Number is the default; File Name is always available, plus any visible column that can be grouped.</li>
-        <li>The <strong>Group Settings</strong> button next to it lets you group by up to three properties in cascade, for example <code>Material</code> &gt; <code>Thickness</code> &gt; <code>Part Number</code>.</li>
+        <li><strong>Group by</strong> joins the rows that share a value. Part Number is the default; File Name is always available, plus any visible column that can be grouped. While a different grouping is active, a red button next to Group by takes you back to Part Number.</li>
+        <li>The <strong>Group Settings</strong> button next to it (tooltip <em>Configure multi-level grouping</em>) opens the <em>Group Settings</em> window: tick <strong>Enable Custom Grouping</strong> and choose <em>First Key</em>, <em>Second Key</em> and <em>Third Key</em> to group by up to three properties in cascade, for example <code>Material</code> &gt; <code>Thickness</code> &gt; <code>Part Number</code>.</li>
         <li>When the components of a row have different values, the cell shows <code>&lt;Varies&gt;</code> and the tooltip lists every value, empty ones included. Values that differ only in letter case count as the same value.</li>
-        <li>Grouping never mixes different articles: a Part Number whose files disagree on a grouping property stays on its own row.</li>
+        <li>Grouping never mixes different articles: a Part Number whose files disagree on a grouping property, or leave it empty, stays on its own row.</li>
         <li>A group row containing a protected file is locked as a whole.</li>
         <li>In tree views grouping is fixed: by Part Number in Structured Multi-level, one row per file under each parent in Model Data.</li>
     </ul>
@@ -533,9 +618,9 @@
 
     <!-- ============================================================ -->
     <h2 id="s7">7. Editing</h2>
-    <p>Editing requires the <strong>Editor</strong> mode (see <a href="#s2">2.4</a>). Every command is one step in Inventor's Undo list, named <em>BOM Viewer: Edit 'Description'</em>, <em>BOM Viewer: Paste 'Description'</em> and so on; nothing is added when nothing changes.</p>
+    <p>Editing requires the <strong>Editor</strong> mode (see <a href="#s2-4">2.4</a>). Every command is one step in Inventor's Undo list, named <em>BOM Viewer: Edit 'Description'</em>, <em>BOM Viewer: Paste 'Description'</em> and so on; nothing is added when nothing changes.</p>
 
-    <h3>7.1 In the cell</h3>
+    <h3 id="s7-1">7.1 In the cell</h3>
     <ul>
         <li>Double-click, press <code>F2</code> or start typing; press <strong>Enter</strong> to write.</li>
         <li>Columns with a value list, Material, Appearance, BOM Structure, Revit Category and yes/no show a drop-down; date columns open a calendar with <strong>Clear</strong>. Number columns accept only numbers.</li>
@@ -543,34 +628,34 @@
         <li>To change several rows, use Paste or Edit properties: with several rows selected the cell does not open for editing.</li>
     </ul>
 
-    <h3>7.2 Copy and Paste</h3>
+    <h3 id="s7-2">7.2 Copy and Paste</h3>
     <ul>
         <li><strong>Ctrl+C</strong> copies the cell, or the values of the column for all selected rows, one per line. A formula is copied as a formula.</li>
-        <li><strong>Ctrl+V</strong> pastes one value into all selected rows, or a list of values (for example a column copied from Excel) into as many selected rows, in order.</li>
+        <li><strong>Ctrl+V</strong> pastes one value into all selected rows, or a list of values (for example a column copied from Excel) into the same number of selected rows, in order (select one row per value).</li>
         <li>Paste writes where it can: for each locked row it asks whether to skip it and continue (<em>Apply to all remaining cases</em> answers for all of them).</li>
     </ul>
 
-    <h3>7.3 Delete, Edit properties, Uppercase, Title Case and Replace</h3>
+    <h3 id="s7-3">7.3 Delete, Edit properties, Uppercase, Title Case and Replace</h3>
     <ul>
-        <li><strong>Delete</strong> empties the cell. Material, Appearance, BOM Structure and Revit Category cannot be emptied.</li>
+        <li><strong>Delete</strong> empties the cell. Material, Appearance, BOM Structure and Revit Category cannot be emptied; to remove an appearance, choose <em>(Clear Appearance Override)</em> from its list.</li>
         <li><strong>Edit properties...</strong> (right-click) gives one value to all selected rows, with the right input: list, calendar or text box. It is off if any selected cell is locked, and when the main assembly row is selected together with other rows (Paste can write both).</li>
-        <li><strong>Uppercase</strong> and <strong>Title Case</strong> convert the text of the selected rows in text columns.</li>
+        <li><strong>Uppercase</strong> and <strong>Title Case</strong> convert the text of the selected rows in free-text columns (not in columns with a list); before a formula is converted you are asked.</li>
         <li><strong>Replace...</strong> replaces a text inside the values of the selected rows (<em>Find</em>, <em>Replace with</em>, <em>Match case</em>). Formulas are not changed. If the text is not found, a message says so.</li>
     </ul>
 
-    <h3>7.4 Formulas</h3>
+    <h3 id="s7-4">7.4 Formulas</h3>
     <ul>
         <li>A value starting with <code>=</code>, such as <code>=&lt;Part Number&gt;-&lt;Revision&gt;</code>, is written as an Inventor formula in text columns.</li>
         <li>While editing you see the formula, in the grid its result. Before a formula is replaced you are asked.</li>
     </ul>
 
-    <h3>7.5 Locked cells and values</h3>
+    <h3 id="s7-5">7.5 Locked cells and values</h3>
     <ul>
-        <li>Locked cells are grey; click one and the status bar tells you why: Read-Only mode, read-only or library file, Content Center, iPart/iAssembly member, protected column, data to refresh.</li>
+        <li>Locked cells are gray; click one and the status bar tells you why: Read-Only mode, read-only or library file, Content Center, iPart/iAssembly member, Model State member, protected column, calculated column, data to refresh.</li>
         <li>A value outside the column's value list is written only after you confirm it. Numbers, dates and yes/no values are checked before writing.</li>
         <li>Validation rules never stop you: the value is written and the cell shows whether it complies.</li>
         <li>If some files cannot be written, the others are written and a message lists what was skipped.</li>
-        <li>No editing during BOM Compare.</li>
+        <li>No editing during the comparisons.</li>
     </ul>
     <div class="beyond">
         <div class="beyond-title">Beyond Inventor</div>
@@ -586,11 +671,11 @@
     <!-- ============================================================ -->
     <h2 id="s8">8. Material, Appearance, BOM Structure, Revit Category</h2>
     <ul>
-        <li>These columns accept only valid values: pick them from the list. A value typed or pasted with a different spelling is corrected for you; an invalid one is never written.</li>
+        <li>These columns accept only valid values: pick them from the list. A value typed or pasted with different capitalization is corrected for you; any other value that is not in the list is never written.</li>
         <li><strong>Material</strong> and <strong>Appearance</strong> list the active Inventor library plus the assets already in the file, like Inventor. Change the material of many parts at once with Paste or Edit properties: masses update immediately.</li>
         <li>When you change the material, the appearance follows it, unless you had chosen an appearance yourself: that one is kept.</li>
         <li>Choose <em>(Clear Appearance Override)</em>, the first item of the Appearance list, to bring parts back to the appearance of their material.</li>
-        <li>Weldments and virtual components have a material too, in the same column. Assemblies and model state members cannot get a material from the grid.</li>
+        <li>Weldments and virtual components have a material too, in the same column. Assemblies and model state members cannot get a material from the grid. Appearance cannot be set on virtual components, weldments, assemblies and model state members; the status bar tells you why.</li>
         <li><strong>BOM Structure</strong> shows Inventor's icons. Phantom and Reference reshape the BOM and the grid follows at once. For model states, iParts and iAssemblies the value is written for all members.</li>
         <li><strong>Revit Category</strong> offers the Revit categories and is written for all model states of the file.</li>
         <li>A BOM Structure overridden in the assembly is shown in <em><u>italic underline</u></em>; the tooltip shows the file's own value.</li>
@@ -608,11 +693,12 @@
     <h2 id="s9">9. Quantities, masses and units</h2>
     <ul>
         <li>Quantities follow Inventor's rules: Phantom children move up with the Phantom quantity, Reference components are left out, Purchased and Inseparable assemblies count as one row, and quantity overrides are read from the assembly BOM.</li>
-        <li>Overridden quantities are shown in <em><u>italic underline</u></em>, with the tooltip <em>Quantity is overridden in Inventor Assembly BOM.</em></li>
+        <li>An overridden quantity is shown in <em>Total Qty</em> in <em><u>italic underline</u></em>, with the tooltip <em>Quantity is overridden in Inventor Assembly BOM.</em></li>
+        <li>A mass or volume entered by hand in the iProperties of a file (overridden) is shown in <em><u>italic underline</u></em> in <em>Item Mass</em> and <em>Item Volume</em>, with the reason in the tooltip; group rows are marked when a component is overridden. As in Inventor, a calculated mass that contains overridden components is not marked.</li>
         <li>Columns: <em>Item Qty</em>, <em>Total Qty</em>, <em>Base Qty</em>, <em>Item / Total Mass</em>, <em>Item / Total Area</em>, <em>Item / Total Volume</em>, also for group rows. <em>Total Mass</em> is the real mass of the occurrences, as in Inventor.</li>
-        <li>A mass that Inventor has not updated shows <code>N/A</code>, never an old value. <strong>Update Mass</strong> calculates only the files that need it, without marking them as modified: the rows shown, and in tree views the whole assembly, closed branches included. The button lights up whenever a row on screen shows <code>N/A</code>.</li>
-        <li>In the Configuration Editor (tab 7) choose how lengths, masses, areas and volumes are shown: in each file's unit (<em>Strict</em>), in the main assembly's unit, or in a unit of your choice, with your number of decimals. Areas and volumes use the length unit squared or cubed (for example mm^2 and mm^3), as in the iProperties of Inventor.</li>
-        <li>When values cannot be added correctly (pieces with lengths, or different units in <em>Strict</em>), the cell shows <code>&lt;Error&gt;</code> and the tooltip explains why.</li>
+        <li>A mass that Inventor has not updated shows <code>N/A</code>, never an old value. <strong>Update Mass</strong> calculates only the files that need it, without marking them as modified: the rows shown, and in tree views the whole assembly, closed branches included. The button lights up whenever a row on screen shows <code>N/A</code>; clicking <em>Sum Mass: N/A</em> in the status bar does the same. Update Mass is off during the comparisons.</li>
+        <li>In the Configuration Editor (tab 8 <em>Unit Settings</em>) choose how lengths, masses, areas, volumes and angles are shown: in each file's unit (<em>Strict</em>), in the main assembly's unit (<em>To Document Unit</em>), or in a unit of your choice (<em>To Custom Unit</em>), with your number of decimals. Areas and volumes use the length unit squared or cubed (for example mm^2 and mm^3), as in the iProperties of Inventor.</li>
+        <li>When values cannot be added correctly (pieces mixed with lengths, or different units in <em>Strict</em>), the cell shows <code>&lt;Error&gt;</code> and the tooltip explains why.</li>
     </ul>
     <div class="beyond">
         <div class="beyond-title">Beyond Inventor</div>
@@ -627,18 +713,19 @@
     <!-- ============================================================ -->
     <h2 id="s10">10. Validation rules and Show only issues</h2>
     <ul>
-        <li>Rules check your iProperties automatically: required fields, allowed values (value lists), length, minimum and maximum value (numbers and dates), format (patterns) and letter case. You write them once in the Configuration Editor (tab 6) and they apply to every assembly.</li>
+        <li>Rules check your iProperties automatically: required fields, allowed values (<em>In List</em>) or forbidden values (<em>Not In List</em>) from your value lists, length, minimum and maximum value (numbers and dates), format (patterns) and letter case. You write them once in the Configuration Editor (tab 7) and they apply to every assembly.</li>
         <li>A rule applies to all components, or only to those that meet its conditions (AND / OR), for example <em>BOM Structure equals Purchased</em>.</li>
         <li>Turn validation on or off with the <strong>Checker</strong> button. A non-compliant cell is highlighted; hover over it to read why.</li>
         <li>On a group row, the tooltip tells you how many files do not comply and which ones. Rules on <em>Item Qty</em>, <em>Total Qty</em>, <em>Total Mass</em>, <em>Total Area</em> and <em>Total Volume</em> check the row total.</li>
         <li>Only the columns shown in the grid are checked.</li>
-        <li>Tick <strong>Show only issues</strong> to keep only the non-compliant rows; the box shows how many there are. It is a work list: rows you fix stay until you turn the filter off and on again or refresh.</li>
+        <li>Tick <strong>Show only issues</strong> (available while the Checker is on) to keep only the non-compliant rows; the box then shows how many there are, for example <em>Show only issues (12)</em>. It is a work list: rows you fix stay until you turn the filter off and on again or refresh.</li>
         <li>In tree views, Show only issues searches the whole assembly and opens the branches that contain problems; turning it off closes them again.</li>
+        <li>The Checker and Show only issues are off during the comparisons.</li>
     </ul>
     <div class="beyond">
         <div class="beyond-title">Beyond Inventor</div>
         <ul>
-            <li>Company rules without iLogic programming, with a list of the problems to work through and their color in the 3D model (see <a href="#s11">3D Heatmap</a>).</li>
+            <li>Company rules without iLogic programming, with a list of the problems to work through and their color in the 3D model (see <a href="#s11-2">3D Heatmap</a>).</li>
         </ul>
     </div>
 
@@ -647,25 +734,25 @@
     <!-- ============================================================ -->
     <h2 id="s11">11. Dashboard and 3D Heatmap</h2>
 
-    <h3>11.1 Dashboard</h3>
+    <h3 id="s11-1">11.1 Dashboard</h3>
     <ul>
         <li>Click <strong>Dashboard</strong> to open a pie chart below the grid. In <em>Analyze Property</em> choose one of the properties marked <em>Analytics</em> in the Configuration Editor.</li>
-        <li>The chart counts the rows shown: search and filters change it. The seven largest values get their own slice; the others are joined in <em>Others</em>.</li>
+        <li>The chart uses the rows shown (search and filters change it): for text properties each slice is the number of pieces with that value; for numeric properties (for example <em>Item Mass</em>) each slice is the sum of the values per part. Up to eight values get their own slice; with more, the seven largest are shown and the rest are joined in <em>Others</em>.</li>
         <li>Each value keeps its color: the same color appears in the chart, in a strip on the left of each row and in the 3D model.</li>
         <li>Click a slice to select its rows and components; click it again to clear the selection.</li>
-        <li>Tick <strong>3D Heatmap</strong> in the panel to color the model with the chart colors.</li>
-        <li>Right-click the chart to copy or save its image, or to show, hide or isolate the components of a slice.</li>
+        <li>Tick <strong>3D Heatmap</strong> in the panel to color the model with the chart colors, and <strong>Show Labels</strong> to write percentage and count on the slices.</li>
+        <li>Right-click the chart: with a slice selected you get the visibility commands for its components (isolate, show, hide, select); with no slice selected you get <em>Copy Chart Image</em>, <em>Save Chart Image...</em>, <em>Undo Isolate</em>, <em>Show All</em> and <em>Hide All</em>. Both menus have <em>Project 3D Heatmap</em> / <em>Turn off 3D Heatmap</em> and <em>Show Slice Labels</em> / <em>Hide Slice Labels</em>.</li>
     </ul>
 
-    <h3>11.2 3D Heatmap</h3>
+    <h3 id="s11-2">11.2 3D Heatmap</h3>
     <ul>
         <li>The <strong>3D Heatmap</strong> button colors the model by any visible column, or by <em>Validation Issues</em> (compliant and non-compliant parts). <em>Clear Heatmap</em> removes the colors.</li>
-        <li>The colors follow your work: they update after edits, visibility changes, open branches, model state changes and shape changes.</li>
+        <li>The colors follow your work: they update after edits, visibility changes, open branches, model state changes and shape changes. Parts cut by assembly features are drawn with the cut.</li>
         <li>The colors are temporary graphics: your files are never changed and Inventor's Undo list stays clean.</li>
         <li>The colors are shaded like real parts and show edges when Inventor's visual style shows them. A selected component keeps its color and gets edges in the selection color.</li>
-        <li>Hidden, suppressed, reference, phantom and virtual components are not colored, nor are parts with more bodies than the limit set in the Configuration Editor (tab 9). The brightness of the 3D colors is set there too.</li>
+        <li>Hidden, suppressed, reference, phantom and virtual components are not colored, nor are parts with more bodies than the limit set in the Configuration Editor (tab 10). The brightness of the 3D colors is set there too, and the <em>Surfaces</em> option colors parts without solid bodies by their visible surfaces.</li>
     </ul>
-    <p>Dashboard and 3D Heatmap are not available in Model Data and during BOM Compare; the Dashboard is also off in Structured Multi-level.</p>
+    <p>Dashboard and 3D Heatmap are not available in Model Data and during the comparisons; the Dashboard is also off in Structured Multi-level.</p>
     <div class="beyond">
         <div class="beyond-title">Beyond Inventor</div>
         <ul>
@@ -676,20 +763,163 @@
     <hr>
 
     <!-- ============================================================ -->
-    <h2 id="s12">12. BOM Compare</h2>
+    <h2 id="s12">12. Compare</h2>
+    <p>BOM Viewer compares the open assembly (<strong>Base</strong>) with a <strong>Target</strong>: another model state, another member of the same iAssembly, or another assembly file (<em>&lt;Browse external IAM...&gt;</em>). There are three compare commands in the command bar, and <strong>Part Compare</strong>, which you open from a comparison to study two parts. BOM Compare 3D and Overlay Compare look alike on screen, but they answer different questions.</p>
+
+    <table>
+        <thead>
+            <tr><th style="width: 22%;">Command</th><th>The question it answers</th><th style="width: 30%;">How rows are matched</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><strong>BOM Compare</strong></td><td>What changed in the Bill of Materials? Rows added, removed and values changed.</td><td>By the BOM of each side (Part Number).</td></tr>
+            <tr><td><strong>BOM Compare 3D</strong></td><td>The same BOM changes, seen in the model: which parts were removed, added, moved or changed in shape.</td><td>By the BOM of each side, as in BOM Compare.</td></tr>
+            <tr><td><strong>Overlay Compare</strong></td><td>What is different in the geometry? The two models are laid one on top of the other, solid by solid.</td><td>By shape and position only: names, Part Numbers, sub-assemblies and BOM are ignored.</td></tr>
+            <tr><td><strong>Part Compare</strong></td><td>How exactly do these two parts differ? Material removed and added, with your own alignment.</td><td>The two parts you choose.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="note">
+        <p><strong>Which one should I use?</strong> If the two models share the same BOM (a revision, a model state, an iAssembly member), use <strong>BOM Compare</strong> for the data and <strong>BOM Compare 3D</strong> to see it in the model. If the BOMs do not correspond (parts renamed, renumbered, imported, restructured), use <strong>Overlay Compare</strong>: it looks only at the solids. Use <strong>Part Compare</strong> to study one pair of parts closely.</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr><th style="width: 50%;">You want to...</th><th>Use</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>check a new revision before release: which items, quantities and properties changed</td><td><strong>BOM Compare</strong></td></tr>
+            <tr><td>show the shop or a colleague what was added, removed or moved in the model</td><td><strong>BOM Compare 3D</strong></td></tr>
+            <tr><td>compare two positional representations, or two model states of the same assembly</td><td><strong>BOM Compare 3D</strong></td></tr>
+            <tr><td>check a model received from a supplier (STEP, other names) against yours</td><td><strong>Overlay Compare</strong></td></tr>
+            <tr><td>find what really changed after the assembly was restructured or its parts renumbered</td><td><strong>Overlay Compare</strong></td></tr>
+            <tr><td>see how much material a part gained or lost, or measure between two versions of a part</td><td><strong>Part Compare</strong></td></tr>
+        </tbody>
+    </table>
+
+    <p>BOM Compare 3D and Overlay Compare can give different answers on purpose. BOM Compare 3D follows the BOM: two identical parts that swapped place are two <em>Moved</em> occurrences, because each occurrence keeps its name. Overlay Compare follows the geometry: the same two parts are <em>Unchanged</em>, because the solids are in the same places. A part replaced by a part with another Part Number is <em>Removed</em> and <em>Added</em> in BOM Compare 3D (with a note that tells you what replaced it), and a single pair in Overlay Compare.</p>
+
+    <h3 id="s12-1">12.1 Common to BOM Compare, BOM Compare 3D and Overlay Compare</h3>
     <ul>
-        <li>Click <strong>Compare</strong> (in Structured or Parts Only) to compare the open assembly (<strong>Base</strong>) with a <strong>Target</strong>: another model state, another member of the same iAssembly, or another assembly file (<em>&lt;Browse external IAM...&gt;</em>).</li>
-        <li>Choose the Target and click <strong>Play (▶)</strong>. The model always shows the Base, your files are never changed and Inventor's Undo list stays clean.</li>
-        <li><strong>Added</strong> rows are blue, <strong>Removed</strong> rows red and struck through, changed cells of <strong>Modified</strong> rows blue and bold. Hover a changed cell to see the previous value; a value emptied in the Target is shown struck through.</li>
-        <li>Use the <strong>Added</strong>, <strong>Removed</strong>, <strong>Modified</strong> and <strong>Unchanged</strong> boxes to show only the rows you need. Differences in letter case only are not reported.</li>
-        <li>If you change the model in Inventor during the comparison, Play turns green: click it to compare again.</li>
-        <li>Members that have not been generated are never created by BOM Compare: generate them in Inventor first.</li>
-        <li>Editing, Dashboard, Checker and 3D Heatmap are off until you click <strong>Exit Compare</strong>. BOM Compare also works in Inventor Read-only Mode.</li>
+        <li>You start a comparison from Structured (first level) or Parts Only. In BOM Compare and BOM Compare 3D you can switch between Structured and Parts Only with the view buttons in the compare bar: the comparison is done again by itself. Overlay Compare has no views: it ignores the BOM.</li>
+        <li>The compare bar has <strong>Play (▶)</strong>, the view buttons (not in Overlay Compare) and Base vs Target. BOM Compare 3D and Overlay Compare add the positional representation of each side and the <strong>Method</strong> box, and at the start of the search row Base / Overlay / Target, <code>Reference</code> and <strong>Measure</strong>; Overlay Compare also has the zone arrows.</li>
+        <li>The <strong>Method</strong> box shows the method in use, for example <em>Method: 0,01 % · Geometry only</em> (when the window is narrow: <em>0,01 % · Geometry</em>, and the zones as <em>18/20</em>; the full text is in the tooltips). Click it to choose <strong>Shape tolerance</strong> and, in Overlay Compare, <strong>Match parts by</strong>; each choice updates rows and scene at once, without reading the model again.</li>
+        <li>Click a compare command, choose the Target and click <strong>Play (▶)</strong>. Before Play the grid shows <em>Choose the Target and press Play ▶ to compare</em>. When the comparison is up to date, Play shows <strong>✓</strong>.</li>
+        <li>The active comparison has its button in orange: click it again to leave the comparison. Click another compare command to switch to it, keeping Base and Target.</li>
+        <li>The <strong>Change</strong> column is the first column: use its funnel to show only the categories you need (for example only Added, Removed and Modified). In BOM Compare 3D and Overlay Compare the funnel lists one category per line: in BOM Compare 3D a row that says <em>Moved, inside</em> is shown both when you tick <em>Moved</em> and when you tick <em>Inside</em>. Hover the cell to read the summary of the row.</li>
+        <li>The main assembly is always the first row and carries the summary of the comparison. It is counted and filtered like the other rows, but never added up in the sums.</li>
+        <li>In BOM Compare, Add Column and Remove Column work as in the views, and the view gets its columns back when you leave. In BOM Compare 3D and Overlay Compare, Add Column shows the optional columns of the comparison, and your choice is remembered for the next time. <em>Reset columns</em> (right-click a header) goes back to your Home columns.</li>
+        <li>If you change the model in Inventor during a comparison, Play turns green: click it to compare again.</li>
+        <li>Your files are never changed. Members that have not been generated are never created: generate them in Inventor first.</li>
+        <li>Editing, the view buttons of the main window, Multi-level, <code>↻</code>, Update Mass, Dashboard, Checker, 3D Heatmap, Presets and the sums are off during a comparison; Edit Config stays on, and labels, units and colors apply at once. Comparisons also work in Inventor Read-only Mode.</li>
     </ul>
+
+    <h3 id="s12-2">12.2 BOM Compare</h3>
+    <ul>
+        <li>The model always shows the Base, and Inventor's Undo list stays clean.</li>
+        <li><strong>Added</strong> rows are green, <strong>Removed</strong> rows red and struck through, changed cells of <strong>Modified</strong> rows blue and bold. Hover a changed cell to see the previous value; a value emptied in the Target is shown struck through. Colors can be changed in the Configuration Editor, tab 10.</li>
+        <li>Only the columns shown are compared: a row that differs only in a hidden column is Unchanged. Differences in letter case only are not reported.</li>
+        <li>A row that leaves or enters the BOM only because its BOM Structure changed to or from Reference is Removed or Added, and the tooltip of the Change column tells you why.</li>
+    </ul>
+
+    <h3 id="s12-3">12.3 BOM Compare 3D</h3>
+    <p>The rows are the BOM of each side, exactly as in BOM Compare. On top of that, Play reads the shape and position of every part and draws a scene in the Inventor view.</p>
+
+    <h4>The scene</h4>
+    <ul>
+        <li><strong>Base</strong>, <strong>Overlay</strong> and <strong>Target</strong> (at the start of the search row) choose what you see: the Base, the Target, or the two together. While the scene is open the real parts are hidden; when you leave, their visibility comes back exactly as it was.</li>
+        <li>Colors by category: <strong>Removed</strong> red, <strong>Added</strong> green, <strong>Moved</strong> orange in the old position and teal in the new one, <strong>Shape changed</strong> purple (in Overlay the new shape is solid and the old one shows only its edges), <strong>Unchanged</strong> gray. A part that moved and changed shape belongs to both categories.</li>
+        <li>Reference components are drawn with dashed edges. Hide them with <strong>Show Reference Components</strong> in the right-click menu or with the <code>Reference</code> button next to Base / Overlay / Target.</li>
+        <li>The scene follows the filters and the search of the grid. Each row has a colored strip with the color of its parts in the scene.</li>
+        <li>Next to Base and Target you can choose the <strong>positional representation</strong> of each side; at the start each side uses its active one. A yellow triangle warns you when they are different. To compare two positional representations of the same model, choose <em>(current)</em> as Target (not available in BOM Compare). If Base and Target are the same model state with the same positional representation, there is nothing to compare: you get an analysis of the Base alone, with one value per column and only the <strong>Base</strong> scene.</li>
+    </ul>
+
+    <h4>The grid</h4>
+    <ul>
+        <li>The first column is a tree, as in Structured Multi-level. Rows with the same Part Number and the same change are grouped; open them with the triangle. Sub-assemblies with changes inside show <em>Inside</em> in the Change column, or <em>Moved, inside</em> when the sub-assembly itself has also moved.</li>
+        <li>A <strong>Purchased</strong> or <strong>Inseparable</strong> sub-assembly is one item, as in the BOM: if a part inside it changed in shape, or was removed or added, the item itself has changed shape and its row says <em>Shape changed, inside</em> (<em>Moved, Shape changed, inside</em> if it has also moved). If parts only moved inside it (for example a shock absorber that is shorter), its row says <em>Moved, inside</em> and counts as Moved; Detail tells what moved inside and whether the item itself has moved. It counts once, the same in Structured and Parts Only. In Structured you can still open it to see what changed inside; those rows say <em>counted with ...</em> in Detail and are not counted again.</li>
+        <li>The color of a row is the color of the first word of its Change cell; each word of the cell has its own color, and <em>inside</em> is gray. When a row says <em>Inside</em> alone, it takes the color of the most important change inside.</li>
+        <li>When the two sides of a row differ, open its <code>+</code> to see a <em>Base</em> and a <em>Target</em> row with the values of each side. Different values of the Target are blue and bold, with the previous value in the tooltip. The <em>Base</em> and <em>Target</em> rows have the color of their parts in the scene: for example a moved part is orange in the Base row and teal in the Target row, and a sub-assembly with a removed part inside has a red Base row.</li>
+        <li><strong>Detail</strong> explains the change, for example:
+            <ul>
+                <li><em>moved 12,500 mm</em>: the distance between the centers of gravity. In Structured a part is measured from its sub-assembly: a part that moved together with its sub-assembly is not moved itself.</li>
+                <li><em>rotated 15,00°</em>: a part that turns is described by its angle.</li>
+                <li><em>rotated 180,00°, moved 10,000 mm</em>: the part turned on itself and its center also moved.</li>
+                <li><em>rotated 15,00° on a group rotated 30,00°</em>: the part turned together with a group of parts, and also turned on its own.</li>
+                <li><em>size changed</em>, <em>area -0,0218 % (tolerance 0,01 %)</em>: how the shape changed.</li>
+                <li><em>replaced by ... / replaces ...</em>: a part with another Part Number took its place. The note says whether it is in the <em>same place</em>, whether it has the <em>same shape</em> or a <em>different shape</em>, and how far it <em>moved</em>.</li>
+                <li><em>Reference</em>, <em>hidden</em>: the part is Reference or hidden on that side.</li>
+            </ul>
+        </li>
+        <li><strong>Shape tolerance</strong> (<strong>Method</strong> box: 0,005 %, 0,01 %, 0,05 % or 0,1 %) decides how small a difference of volume or area can be and still count as the same shape. Changing it after Play updates rows and scene at once. The values in the cells are always those of Inventor.</li>
+        <li>Main columns: the magnifier, <em>Show</em> (the eye), <em>Change</em>, <em>Thumbnail</em>, <em>Part Number</em>, <em>Occurrence</em> (the name of the occurrence in the model), <em>Description</em> and <em>Detail</em>. Optional columns, shown at the start: <em>CoG</em> (center of gravity), <em>Item Mass</em>, <em>Item Volume</em>, <em>Item Area</em>, <em>BOM Structure</em>, <em>Reference</em>; hidden at the start: <em>Distance</em>, <em>Angle</em>, <em>File Name</em>, <em>File Path</em>, <em>Model State / Member</em>. Masses and volumes follow the rules of Inventor; a yellow triangle marks a value that Inventor has not updated (use <em>Rebuild All</em>).</li>
+        <li>Click a <em>CoG</em> cell to measure from the origin; <strong>Ctrl+click</strong> a second <em>CoG</em> cell to measure between the two points: the X, Y and Z distances are drawn in the scene and written in the status bar.</li>
+        <li>The magnifier column zooms on the parts of the row; the eye column (<em>Show</em>) shows or hides them (open, half or closed eye) and can be sorted. Right-click its header for <em>Undo Isolate</em>, <em>Show All</em>, <em>Hide All</em> and <em>Restore Model Visibility</em>.</li>
+    </ul>
+
+    <h4>Working in the model</h4>
+    <ul>
+        <li>Click a part in the scene to select its row; select rows to highlight their parts. Clicking in an empty area clears the selection.</li>
+        <li>The right-click menu of the grid offers Zoom to Selected, Isolate Selected, Show Selected, Hide Selected, Select All Occurrences, <strong>Part Compare...</strong>, Undo Isolate, Show All, Hide All, <strong>Restore Model Visibility</strong>, <em>Open Selected</em> / <em>Open Base</em> / <em>Open Target</em> (they open the file of a row), Clear Selection and Show Reference Components. Right-click a part in the Inventor view for the same visibility commands, <strong>Part Compare</strong> and <strong>Measure</strong>.</li>
+        <li><strong>Select All Occurrences</strong> works as in Inventor: it selects every occurrence of the same component (same Part Number, or same file when there is no Part Number), in the Base and in the Target, in every sub-assembly, group, change and zone. The branches open to show the rows.</li>
+        <li>On the row of a sub-assembly, Isolate Selected, Show Selected, Hide Selected and the eye act on all the parts it contains.</li>
+        <li><strong>Hide Selected</strong> from the Inventor view hides the parts and clears the selection, as Inventor does. From the right-click menu of the grid the rows stay selected, so you can show them again with <strong>Show Selected</strong>.</li>
+        <li>Hidden parts cannot be clicked in the view: to show them again, select their rows in the grid and use <strong>Show Selected</strong>, or use <strong>Show All</strong>. To clear the selection of a row whose parts are all hidden, click another row or use <em>Clear Selection</em>: a click in an empty area of the view cannot clear it, because nothing of that row is selected in Inventor.</li>
+        <li><strong>Measure</strong> (button next to <em>Reference</em>, or South in the right-click marking menu of the view) works like the Measure command of Inventor on the parts of the scene, Base and Target. Inventor's selection is paused: moving the mouse highlights only the face, edge or vertex under it; press <strong>Space</strong> to go to the next element under the cursor; click a first one and a second one: they are highlighted with the selection colors of Inventor. The <strong>BOM Viewer - Measure</strong> window (it opens next to the right edge of Inventor; move it where you like) shows <em>Measure Results</em> (distance, center distance, minimum and maximum distance, angle, diameter difference), <em>Selection 1</em> and <em>Selection 2</em> (length, diameter, radius, area, positions in the assembly) and <em>Advanced Properties</em> (precision, angle precision, dual units, kept until the viewer is closed). The first value is drawn in the view; click another value to see its own dimension. Each distance has its <em>Delta</em> (X, Y and Z) as in Inventor. Right-click the window for <em>Copy</em> (one value) or <em>Copy All</em>. A third click starts a new measure, a click in an empty area or <em>Restart</em> starts again, <strong>Esc</strong> or <em>Done</em> ends. For a face you get <em>Perimeter</em>, <em>Total Loop Length</em> (with holes) and <em>Area</em>, read from the real face as in the Measure command of Inventor, also on the parts of the Target. Values marked ≈ come from the triangles drawn in the scene, when the real face cannot be read (for example a part changed in Inventor after Play: press Play again). Small holes are drawn by Inventor with few sides: use <em>Refine Appearance</em> in Inventor, then Play.</li>
+        <li>The scene closes by itself when you save the assembly, switch command or change Target; Play draws it again.</li>
+        <li>When you leave the scene, Inventor's Undo and Redo history is cleared, as Inventor does when you change model state.</li>
+        <li>Known limit: a part with the same shape but modeled tilted in its file may be reported as <em>size changed</em>.</li>
+    </ul>
+
+    <h3 id="s12-4">12.4 Overlay Compare</h3>
+    <ul>
+        <li>Overlay Compare lays the solids of Base and Target one on top of the other, in the space of the main assembly. It does not look at names, sub-assemblies or the BOM: it finds what is different in the geometry, also when the two BOMs do not correspond at all. File and Part Number are used only to decide whether a part whose shape changed is still the same part (<strong>Match parts by</strong>, below).</li>
+        <li>The differences are shown as <strong>zones</strong>: a removed part with the added part that matches it (same shape somewhere else, or same place with another shape), or a part on its own. Move between them with <code>◀</code> <code>▶</code> (<em>Zone n of N</em>): each arrow selects the zone and zooms to it. Before Play the bar says <em>Zones: Play</em>; when there are no differences it says <em>No zones</em>.</li>
+        <li>A pair is <em>Moved</em>, <em>Shape changed</em> or both; parts without a match are <em>Removed</em> or <em>Added</em> (<em>no match in the Target</em> / <em>no match in the Base</em>). Parts that moved together are described with the movement of their group; a part that only turned on itself shows its angle, for example <em>rotated 63,68°</em>.</li>
+        <li>An identical copy of a part (for example from a STEP file, with another name) in the same place is <em>Unchanged</em>. A right-hand part replaced by its left-hand mirror is never the same shape. A part replaced by a quite different part (much bigger, much smaller, or in another place) is <em>Removed</em> and <em>Added</em>, not a shape change.</li>
+        <li><strong>Match parts by</strong> (<strong>Method</strong> box) decides when a part whose shape changed is still the same part:
+            <ul>
+                <li><em>File or Part Number</em> (default): the same file or the same Part Number is the same part, however much it changed. Use it to follow the changes of your own parts.</li>
+                <li><em>Part Number</em>: only the Part Number counts, as in the BOM and in BOM Compare 3D. Use it when two model states or versions of a file have different Part Numbers and must count as different parts.</li>
+                <li><em>Geometry only</em>: file and Part Number do not count; in the same place a part is <em>Shape changed</em> only if its shape is similar, otherwise it is <em>Removed</em> and <em>Added</em>; a part moved far away (beyond its own size) is also <em>Removed</em> and <em>Added</em>. Use it to compare models from different sources.</li>
+            </ul>
+            Changing it after Play updates rows and scene at once, without reading the model again.</li>
+        <li>A pair has a <em>Base</em> row and a <em>Target</em> row. In the Target row, the values that differ from its Base part (Part Number, description, file, mass, volume, area, center of gravity...) are blue and bold, as in BOM Compare 3D.</li>
+        <li>Scene, measures, visibility commands, tolerance, positional representations and Part Compare work as in BOM Compare 3D. The grid lists pairs and single parts instead of the BOM; the optional <em>Zone</em> column gives the zone of each row.</li>
+    </ul>
+
+    <h3 id="s12-5">12.5 Part Compare</h3>
+    <ul>
+        <li>With the scene of BOM Compare 3D or Overlay Compare open, choose <strong>Part Compare</strong> from the right-click menu of the grid, from the right-click marking menu of the Inventor view, or with the <em>Part Compare</em> button next to <em>Measure</em>. With two rows selected, it compares those two parts; otherwise it compares the pairs with a changed shape (the menu says how many). The command is gray until you select a part with a changed shape, or two parts. A separate window opens; Inventor is not modified.</li>
+        <li>When the window is already open, the same command adds the new pairs to it (a pair that is already there is simply shown). To start again with other pairs, close the window.</li>
+        <li>With more than one pair, a bar at the bottom of the view shows <em>Pair n of N</em>, the arrows <code>◀</code> <code>▶</code> and one number per pair: click a number to go to that pair; a number turns green once you have looked at its pair. <code>✕</code> removes the pair you see from the comparison (for example a duplicate). Each pair keeps its own alignment, fine adjust and view.</li>
+        <li><strong>Shape</strong> colors the first part blue and the second orange. <strong>Material</strong> shows material removed in red, added in green, common in gray. <code>Base</code>, <code>Overlay</code> and <code>Target</code> show one part or both; <code>Edges</code> shows the edges. A double-click with the mouse wheel fits the parts in the view, as in Inventor. <strong>Perspective</strong> chooses <em>Perspective</em> or <em>Orthographic</em>. When the window is narrow these menus move under <strong>More</strong>. <em>Theme</em> (<em>As Inventor</em>, <em>Light</em>, <em>Dark</em>) is the same setting as the Interface Theme of the whole viewer (see <a href="#s2-6">2.6</a>).</li>
+        <li><strong>Compare</strong> tab: the parts, the result and the common material. <strong>Results</strong> tab: all the numbers of the two parts and the volumes removed, added and common.</li>
+        <li><strong>Align</strong> tab: choose how the two parts are placed: <em>Part origin</em>, <em>Assembly position</em>, <em>Centers of gravity</em>, <em>Bounding box centers</em>, <em>Best fit</em> or <em>Pick faces &amp; edges</em>. <em>Fine adjust</em> moves and turns the second part by hand (lengths in the unit of tab 8, angles in degrees); <em>Reset adjust</em> takes it back.</li>
+        <li>How the parts are placed: each part is read from its own file. The first part stays in the coordinates of its file; the second part is placed over it with the chosen alignment (with <em>Assembly position</em>, where it is relative to the first part in the assembly) and with the fine adjust.</li>
+        <li>Volumes, areas and lengths follow the rules of tab 8 (Unit Settings); with <em>Strict</em> each part uses the unit of its own file. The unit of lengths is shown in the status bar.</li>
+        <li><strong>Pick faces &amp; edges</strong>: click a face, a cylinder or an edge on the second part, then the matching one on the first. The window tells you which movements are still free until it says <em>Fully positioned</em>; press <strong>Done</strong> to see the result, or <strong>Refine from here</strong> to let Best fit finish the job. Each pick can be flipped, turned by 90° or removed; <strong>Esc</strong> cancels a half pair.</li>
+        <li>The view cube works as in Inventor: click faces, edges and corners, the house for Home; right-click it for <em>Set Current View as Front</em>, <em>Set Current View as Top</em> and <em>Reset Front to the File Axes</em>. Choose <em>Perspective</em> or <em>Orthographic</em>.</li>
+        <li><strong>Export</strong> saves an <em>Image (transparent PNG)...</em> of the view or a <em>Comparison report...</em>. For the report choose <em>Current pair</em> or <em>All pairs</em> (pairs you have not looked at can be included, marked as not checked, or left out), <em>PDF</em>, <em>HTML</em> or both, and add your notes. The report has the header of the other exports, a summary of the pairs and one page per pair with the result, the numbers and three pictures: Base and Target alone, and the two parts overlaid and colored by material, whatever you are looking at in the window. On screen the HTML file shows the A4 pages as they print. The file is named <em>Part_Compare_&lt;assembly&gt;_&lt;date&gt;_&lt;time&gt;</em>, and the formats you chose are remembered.</li>
+    </ul>
+
+    <h4>Measure</h4>
+    <ul>
+        <li><strong>Measure</strong> (in the bar, or the <em>Measure</em> tab) works like the Measure command of Inventor, also between the two parts. Click a face, a cylinder, an edge or a vertex, then a second one. In Overlay both parts can be picked and the second one is transparent. A third click starts a new measure; a click in an empty area, <strong>Restart</strong> or <strong>Esc</strong> starts again; <strong>Done</strong> closes.</li>
+        <li><strong>Measure Results</strong> shows distance, center distance, minimum and maximum distance, angle and diameter difference; each distance has its <em>Delta</em> (from pick 1 to pick 2). <strong>Selection 1</strong> and <strong>Selection 2</strong> show length, diameter, radius, angle of round edges, perimeter and area of faces, and the position of vertices and centers.</li>
+        <li>As in BOM Compare 3D, the element under the mouse is highlighted and each pick is tinted and outlined in the selection colors of Inventor; the number of each pick is in the panel, next to its color.</li>
+        <li>The measure is drawn in the view: a line with arrows, an arc for angles, or the value next to the part. Dimensions start from the points you clicked; an angle has arms up to your picks. The color of the dimensions is the one of BOM Compare 3D (Configuration Editor, tab 10, <em>Dimensions</em>). Click another value in the panel to see its own measure. Click <em>X</em>, <em>Y</em> or <em>Z</em> of a position or of a Delta to see the three distances along the axes: positions start from <strong>Base origin</strong>, the origin of the first part's file.</li>
+        <li><strong>Advanced Properties</strong>: <em>Precision</em>, <em>Angle precision</em> and <em>Dual units</em> (a second column in another unit). They start from tab 8 and are kept until you close the window.</li>
+        <li>Perimeter, Total loop length and Area of a face are read from the real face in Inventor, as in its Measure command. Values marked ≈ come from the triangles drawn in the window and are approximate (for example a face that Inventor draws in several pieces); flat faces, straight edges, circles and axes are exact to the precision shown.</li>
+    </ul>
+    <ul>
+        <li>Known limit: Best fit is not yet reliable on symmetric parts; use <em>Pick faces &amp; edges</em> for them.</li>
+    </ul>
+
     <div class="beyond">
         <div class="beyond-title">Beyond Inventor</div>
         <ul>
-            <li>Inventor has no BOM comparison. Here you see what was added, removed or changed, value by value, and you can export it.</li>
+            <li>Inventor has no BOM comparison and no comparison of two assemblies in 3D. Here you see what was added, removed, moved or changed in shape, value by value and in the model, and you can export it.</li>
+            <li>Inventor measures inside one model. Part Compare measures between two different parts placed one over the other: how far a hole has moved, how much a diameter has changed.</li>
         </ul>
     </div>
 
@@ -698,14 +928,16 @@
     <!-- ============================================================ -->
     <h2 id="s13">13. Export</h2>
     <ul>
-        <li>Click <strong>Export...</strong> and tick one or more formats: <strong>Excel</strong>, <strong>HTML</strong>, <strong>CSV</strong>. You get one file per format.</li>
-        <li><strong>All rows</strong> (default): the file contains the complete BOM, with all branches open; searches and filters of the grid are not applied. <strong>Only rows shown in the grid</strong> exports exactly what you see.</li>
+        <li>Click <strong>Export</strong> and tick one or more formats: <strong>Excel</strong>, <strong>HTML</strong>, <strong>CSV</strong>. You get one file per format.</li>
+        <li><strong>All rows (complete BOM)</strong>, the first choice (in BOM Compare 3D and Overlay Compare <strong>All rows (groups and branches open)</strong>): the file contains everything, with all branches open; searches and filters of the grid are not applied. The viewer remembers your last choice. <strong>Only rows shown in the grid</strong> exports exactly what you see.</li>
         <li>The columns are the ones shown in the grid, in the same order.</li>
         <li>Add your <strong>notes</strong> and optional <strong>item numbering</strong> (label, start value, increment, delimiter; 1.2.3 by level in tree views). The file header shows assembly, view, filters, date and author.</li>
-        <li><strong>Excel</strong> and <strong>HTML</strong> keep the colors, thumbnails and tooltips of the grid and include filters to work on the file. The grey of cells you cannot edit is not exported: it only matters in the grid. In Excel numbers and dates are real values and tree levels are grouped with + and -. The HTML file opens in any browser and prints the whole table with the header on every page.</li>
-        <li>The <strong>HTML</strong> file is a picture of the grid: its first column has the same tree lines and component icons (not in BOM Compare). <strong>Excel</strong> is for working with the data and has no drawings; use the <em>Component Type</em> column if you need the type of each row.</li>
+        <li><strong>Excel</strong> and <strong>HTML</strong> keep the colors, thumbnails and tooltips of the grid and include filters to work on the file. The gray of cells you cannot edit is not exported: it only matters in the grid. In Excel numbers and dates are real values and tree levels are grouped with + and -. The HTML file opens in any browser and prints the whole table with the header on every page.</li>
+        <li>The <strong>HTML</strong> file is a picture of the grid: its first column has the same tree lines and component icons (not in the comparisons). <strong>Excel</strong> is for working with the data and has no drawings; use the <em>Component Type</em> column if you need the type of each row.</li>
         <li><strong>CSV</strong> contains the data only, with a <em>Level</em> column in tree views.</li>
-        <li>With the Checker on, an <em>Issues</em> column tells which rows comply. During BOM Compare you can export the comparison to Excel or HTML, with a <em>Change</em> column.</li>
+        <li>With the Checker on, an <em>Issues</em> column tells which rows comply.</li>
+        <li>During a comparison you export the comparison, with its <em>Change</em> column. In BOM Compare: Excel and HTML. In BOM Compare 3D and Overlay Compare, after Play: Excel (data only, with the colors of the Change column as in the grid, groups that open and close with + and - on the row of the parent, changed centers of gravity in blue as in the grid), HTML (with pictures of the Base, Overlay and Target scenes, a legend and boxes to filter by category), <strong>3D view (.html)</strong>, an interactive 3D page that opens in any browser without internet (with <em>Reference</em>, <em>Isolate</em>, <em>Hide</em>, <em>Show all</em>, <em>Fit</em> and <em>Edges</em>), and <strong>3D model (.glb)</strong>.</li>
+        <li>Part Compare has its own Export, in its window (see <a href="#s12-5">12.5</a>).</li>
     </ul>
     <div class="beyond">
         <div class="beyond-title">Beyond Inventor</div>
@@ -721,10 +953,10 @@
     <ul>
         <li>A <strong>preset</strong> is a snapshot of all three views: columns, widths, filters, search, grouping and Multi-level.</li>
         <li><strong>Presets &gt; Save Preset...</strong> suggests a name: press Enter to save. A name already in use is saved as <em>name (1)</em>.</li>
-        <li>Click a preset in the Presets menu to load it in one step. The status bar shows <em>Layout: name</em>, and <em>(Modified)</em> after you change columns, filters or grouping.</li>
-        <li><strong>Home</strong> is your starting layout (columns only), used for assemblies opened for the first time. <strong>Presets &gt; Home</strong> restores it and clears filters, search and grouping.</li>
-        <li>In <strong>Manage Presets...</strong> you rename, update, delete and load presets and set your Home; changes are saved with <em>Apply</em> or <em>Save and Close</em>.</li>
-        <li>BOM Viewer remembers how you left each assembly, including the active preset. Choose how in the Configuration Editor, tab 8, <em>Session Persistence</em>.</li>
+        <li>Click a preset in the Presets menu to load it in one step. Loading a preset never changes the view you are in. With <strong>Load current view only</strong> ticked (the default) only the current view takes the preset; untick it to load all three views. The status bar shows <em>Layout: name</em>, and <em>(Modified)</em> after you change columns, filters, search or grouping.</li>
+        <li><strong>Home</strong> is your starting layout (columns only, also those of the comparisons), used for assemblies opened for the first time. <strong>Presets &gt; Home</strong> restores it and clears filters, search and grouping.</li>
+        <li><strong>Presets &gt; Manage Presets...</strong> opens the <em>Presets &amp; Home</em> window: <em>Load Selected</em>, <em>Rename (F2)</em>, <em>Update with Current Views</em>, <em>Delete (Del)</em>, <em>Open Folder</em>, <em>Set Current Views as Home...</em> (or <em>Set Selected Preset as Home...</em>) and <em>Restore Factory Home...</em> (your Home is copied to Backups first). Changes are saved with <em>Apply</em> or <em>Save and Close</em>.</li>
+        <li>BOM Viewer remembers how you left each assembly, including the active preset. Choose how in the Configuration Editor, tab 9 <em>Application Settings</em>, <em>Session Persistence</em>: <em>For Document</em> (the default: each assembly keeps its own layout), <em>Document Memory</em> (one shared memory, restored only for the same assembly; another assembly starts from Home) or <em>Global Classic</em> (one layout shared by all assemblies).</li>
         <li>If a preset uses a property that no longer exists, it still loads and the status bar lists what is missing.</li>
     </ul>
 
@@ -739,13 +971,14 @@
             <tr><th style="width: 32%;">Tab</th><th>What you set</th></tr>
         </thead>
         <tbody>
-            <tr><td>1. Property Management</td><td>The properties available as columns: standard and custom iProperties, labels, types, the views that show them, <em>Analytics</em> (Dashboard) and <em>Protected</em> (read-only in the grid, for example fields filled by iLogic).</td></tr>
+            <tr><td>1. Property Management</td><td>The properties available as columns: standard and custom iProperties, labels, types, the views that show them, <em>Analytics</em> (Dashboard) and <em>Protected</em> (read-only in the grid, for example fields filled by iLogic). The columns of the comparisons are properties too: filter them with <em>Compare Only</em> and <em>Usable in Compare</em>.</td></tr>
             <tr><td>2-4. Model Data / Structured / Parts Only View</td><td>The column order of each view.</td></tr>
-            <tr><td>5. Value Lists</td><td>Lists of values for the cell drop-downs and for rules, and which property uses which list.</td></tr>
-            <tr><td>6. Validation Rules</td><td>Rules for each property: optional conditions and at least one check, with your own error message if you like.</td></tr>
-            <tr><td>7. Unit Settings</td><td>Units and decimals of lengths, masses, areas and volumes.</td></tr>
-            <tr><td>8. Application Settings</td><td>Editing Mode (Read-Only / Editor), Session Persistence, Synchronization, and <em>Restore All Factory Settings...</em></td></tr>
-            <tr><td>9. Color Settings</td><td>Grid colors, chart palette and 3D Heatmap brightness and limits.</td></tr>
+            <tr><td>5. Compare</td><td>The column order of the comparisons.</td></tr>
+            <tr><td>6. Value Lists</td><td>Lists of values for the cell drop-downs and for rules, and which property uses which list.</td></tr>
+            <tr><td>7. Validation Rules</td><td>Rules for each property: optional conditions and at least one check, with your own error message if you like.</td></tr>
+            <tr><td>8. Unit Settings</td><td>Units and decimals of lengths, masses, areas, volumes and angles.</td></tr>
+            <tr><td>9. Application Settings</td><td>Editing Mode (Read-Only / Editor), Session Persistence, Synchronization, Interface Theme, and <em>Restore All Factory Settings...</em></td></tr>
+            <tr><td>10. Color Settings</td><td>Grid colors, chart palette, 3D Heatmap brightness and limits, colors of BOM Compare and of BOM Compare 3D / Overlay Compare (categories in 3D, changed values in the grid, dimensions, triad, center of gravity cross and measure line).</td></tr>
         </tbody>
     </table>
 
@@ -758,11 +991,11 @@
     <h2 id="s16">16. Your settings, updates and backups</h2>
     <ul>
         <li>All your settings are stored in one folder: <code>%AppData%\GLR\AdvancedBOMViewer</code>. Do not edit these files by hand.</li>
-        <li>Before replacing or removing any of your files, BOM Viewer saves a dated copy in the <code>Backups</code> folder (the last 10 copies are kept).</li>
+        <li>Before replacing or removing your settings, presets or Home, BOM Viewer saves a dated copy in the <code>Backups</code> folder (the last 10 copies of each file are kept). The memory of an assembly not opened for 90 days is removed.</li>
         <li>After an update your settings are kept and the new properties are added automatically; a copy of the previous files is saved in Backups.</li>
-        <li>To start again from scratch use <strong>Restore All Factory Settings...</strong> in the Configuration Editor (tab 8). Saved presets are kept.</li>
+        <li>To start again from scratch use <strong>Restore All Factory Settings...</strong> in the Configuration Editor (tab 9 <em>Application Settings</em>): BOM Viewer closes and opens with the factory settings next time. Saved presets are kept, a copy of everything goes to Backups, and unsaved changes in the editor are discarded.</li>
         <li>If a settings file is damaged, BOM Viewer opens with the factory settings, keeps a copy of the file and tells you once. If only part of a file can be read, the rest is used and the original is kept in Backups.</li>
-        <li>The license is checked each time BOM Viewer opens; you are reminded during the last 30 days before it expires.</li>
+        <li>The license is checked each time BOM Viewer opens; you are told the expiry date the first time, then reminded once a day during the last 30 days.</li>
     </ul>
 
     <hr>
@@ -775,14 +1008,14 @@
         <ol>
             <li>Choose <code>Parts Only</code>.</li>
             <li>Search <code>(All Columns)</code> for <code>screw;bolt</code> and press Enter.</li>
-            <li>Click <code>Export...</code>, choose <em>Only rows shown in the grid</em> and Excel.</li>
+            <li>Click <code>Export</code>, choose <em>Only rows shown in the grid</em> and Excel.</li>
         </ol>
     </div>
 
     <div class="workflow-example">
         <strong>"Every purchased component must have a Vendor."</strong>
         <ol>
-            <li>In <code>Edit Config</code>, tab 6, add a rule on <code>Vendor</code> with the condition <em>BOM Structure Equals Purchased</em> and the check <em>Required</em>.</li>
+            <li>In <code>Edit Config</code>, tab 7, add a rule on <code>Vendor</code> with the condition <em>BOM Structure Equals Purchased</em> and the check <em>Required</em>.</li>
             <li>Turn on the <code>Checker</code> and tick <code>Show only issues</code>.</li>
             <li>Select the rows, type the vendor with <code>Edit properties...</code>: the rows you fix stay in the list until you are done.</li>
         </ol>
@@ -800,14 +1033,32 @@
     <div class="workflow-example">
         <strong>"What changed between two model states?"</strong>
         <ol>
-            <li>Click <code>Compare</code>, choose the Target model state and click <code>▶</code>.</li>
-            <li>Tick only <code>Added</code>, <code>Removed</code> and <code>Modified</code>.</li>
-            <li>Click <code>Export...</code> to send the comparison in Excel or HTML.</li>
+            <li>Click <code>BOM Compare</code>, choose the Target model state and click <code>▶</code>.</li>
+            <li>In the funnel of the <code>Change</code> column keep only <code>Added</code>, <code>Removed</code> and <code>Modified</code>.</li>
+            <li>Click <code>Export</code> to send the comparison in Excel or HTML.</li>
         </ol>
     </div>
 
     <div class="workflow-example">
-        <strong>"Show me which parts are steel and which are aluminium, in the model."</strong>
+        <strong>"Which parts moved in the new revision, and where?"</strong>
+        <ol>
+            <li>Click <code>BOM Compare 3D</code>, choose the new revision as Target (<em>&lt;Browse external IAM...&gt;</em>) and click <code>▶</code>.</li>
+            <li>In the funnel of the <code>Change</code> column keep only <code>Moved</code>, and choose <code>Overlay</code>.</li>
+            <li>Click a row: the part is highlighted, the line shows its movement and <em>Detail</em> gives the distance.</li>
+        </ol>
+    </div>
+
+    <div class="workflow-example">
+        <strong>"The supplier sent a model with different part names: what is really different?"</strong>
+        <ol>
+            <li>Click <code>Overlay Compare</code>, choose the supplier's assembly as Target and click <code>▶</code>.</li>
+            <li>Use <code>◀</code> <code>▶</code> to go through the difference zones.</li>
+            <li>For a pair with a changed shape, right-click and choose <code>Part Compare...</code> to see the material removed and added.</li>
+        </ol>
+    </div>
+
+    <div class="workflow-example">
+        <strong>"Show me which parts are steel and which are aluminum, in the model."</strong>
         <ol>
             <li>Open the <code>Dashboard</code> and choose <code>Material</code>.</li>
             <li>Tick <code>3D Heatmap</code> in the panel: the model takes the chart colors.</li>
@@ -818,8 +1069,9 @@
     <div class="workflow-example">
         <strong>"Group sheet metal parts by material and thickness."</strong>
         <ol>
-            <li>Choose <code>Parts Only</code> and click <code>Group Settings</code>.</li>
-            <li>Choose <code>Material</code>, then <code>Thickness</code>, then <code>Part Number</code>.</li>
+            <li>If you do not have a <code>Thickness</code> column yet, in <code>Edit Config</code>, tab 1, add the custom property <code>Thickness</code> (the sheet metal thickness exported as an iProperty in your parts).</li>
+            <li>Choose <code>Parts Only</code> and click the <code>Group Settings</code> button next to Group by.</li>
+            <li>Tick <code>Enable Custom Grouping</code> and choose <code>Material</code> as First Key, <code>Thickness</code> as Second Key and <code>Part Number</code> as Third Key.</li>
             <li>Save the layout with <code>Presets &gt; Save Preset...</code> to reuse it in one click.</li>
         </ol>
     </div>
@@ -829,20 +1081,24 @@
     <!-- ============================================================ -->
     <h2 id="s18">18. Support and version history</h2>
 
-    <h3>18.1 Support</h3>
+    <h3 id="s18-1">18.1 Support</h3>
     <p>For questions, feedback, bug reports or requests, write to:<br>
     <span class="contact-info">gianluca.larocca.gm@gmail.com</span></p>
-    <p>Support may ask you to create an empty file named <code>debug.log.enable</code> in the settings folder, so that BOM Viewer writes a log of the problem. Remove the file when the problem is solved.</p>
+    <p>If needed, Support will tell you how to collect a log of the problem.</p>
 
-    <h3>18.2 Version history</h3>
+    <h3 id="s18-2">18.2 Version history</h3>
     <table>
         <thead>
             <tr><th style="width: 15%;">Version</th><th>Description</th></tr>
         </thead>
         <tbody>
             <tr>
+                <td>8.0</td>
+                <td><strong>Major release:</strong> four comparisons: BOM Compare with the Change column and its funnel, Structured and Parts Only inside the comparison; <strong>BOM Compare 3D</strong> (the BOM changes in the model: Base, Overlay and Target scenes, moved and shape-changed parts, centers of gravity, positional representations, Measure on the parts of the scene with the values of Inventor); <strong>Overlay Compare</strong> (solids overlaid, names and BOM ignored, difference zones); <strong>Part Compare</strong> (two parts with material removed and added, alignments, pick faces and edges, Measure between the two parts, several pairs in one window, report of one or all pairs in PDF and HTML); export of the 3D comparisons as an interactive 3D page and as a .glb model. Light and dark theme like Inventor, with Interface Theme in the Configuration Editor. New command bar with icons, that you can reorder and that adapts to the window width; views as buttons, Multi-level from the Structured button. Show Primary in every view; Reset columns; Load current view only for presets. Masses and volumes overridden in the iProperties are marked. Configuration Editor with the new Compare tab (tabs renumbered 1-10) and the colors of the comparisons.</td>
+            </tr>
+            <tr>
                 <td>7.1</td>
-                <td>New 3D Heatmap drawing: colors shaded like real parts, with edges that follow Inventor's visual style, and faster to create on large assemblies. A selected component keeps its color and gets edges in the selection color. Phantom parts are no longer colored. 3D Brightness in the Configuration Editor (tab 9) replaces 3D Opacity; BurnThrough removed; Validation heatmap colors are always solid.</td>
+                <td>New 3D Heatmap drawing: colors shaded like real parts, with edges that follow Inventor's visual style, and faster to create on large assemblies. A selected component keeps its color and gets edges in the selection color. Phantom parts are no longer colored. 3D Brightness in the Configuration Editor replaces 3D Opacity; BurnThrough removed; Validation heatmap colors are always solid.</td>
             </tr>
             <tr>
                 <td>7.0</td>
