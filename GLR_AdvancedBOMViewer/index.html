@@ -7,7 +7,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Guide: GLR Advanced BOM Viewer - v9.0</title>
+    <title>User Guide: GLR Advanced BOM Viewer - v9.1</title>
     <style>
         * {
             margin: 0;
@@ -351,7 +351,7 @@
         <div style="width: 125px;"></div>
     </div>
 
-    <div class="version-info"><strong>Version 9.0</strong> &mdash; User Guide</div>
+    <div class="version-info"><strong>Version 9.1</strong> &mdash; User Guide</div>
 
     <h2>Contents</h2>
     <ul class="toc">
@@ -417,7 +417,7 @@
     <h2 id="s2">2. Getting started</h2>
 
     <h3 id="s2-1">2.1 Installation</h3>
-    <p>Requires <strong>Autodesk Inventor 2027</strong> or later. <strong>Inventor Read-only Mode</strong> is supported from Inventor 2027.2.</p>
+    <p>Requires <strong>Autodesk Inventor 2025</strong> or later. <strong>Inventor Read-only Mode</strong> is supported from Inventor 2027.2.</p>
     <ol>
         <li>Close Autodesk Inventor.</li>
         <li>Run the setup file and follow the instructions. Administrator rights are not required.</li>
@@ -435,7 +435,7 @@
 
     <h3 id="s2-3">2.3 The window</h3>
     <ul>
-        <li><strong>Command bar:</strong> <code>Export</code>, <code>Checker</code>, <code>Dashboard</code>, <code>Update Mass</code>, <code>↻</code> (<em>Refresh Data</em>), <code>3D Heatmap</code>, <code>BOM Compare</code>, <code>BOM Compare 3D</code>, <code>Overlay Compare</code>, <code>Presets</code>, <code>Theme</code>, <code>Edit Config</code>, <code>Help</code> (<em>User Guide</em>, this guide, and <em>About BOM Viewer...</em> with the version, the supported Inventor and the license expiry: useful when you contact support).</li>
+        <li><strong>Command bar:</strong> <code>Export</code>, <code>Checker</code>, <code>Dashboard</code>, <code>Update Mass</code>, <code>↻</code> (<em>Refresh Data</em>), <code>3D Heatmap</code>, <code>BOM Compare</code>, <code>BOM Compare 3D</code>, <code>Overlay Compare</code>, <code>Presets</code>, <code>Theme</code>, <code>Edit Config</code>, <code>Help</code> (<em>User Guide</em>, this guide, <em>Privacy Policy...</em> with what data BOM Viewer keeps, and <em>About BOM Viewer...</em> with the version and the supported Inventor: useful when you contact support).</li>
         <li><strong>View row:</strong> the three view buttons (<code>Model Data</code>, <code>Structured</code> with its arrow for Multi-level, <code>Parts Only</code>), <code>Show Primary</code>, <code>Show only issues</code>, <code>Isolate rows</code>, and <code>Group by</code> on the right. When the window is narrow they are shortened to <em>Primary</em>, <em>Issues</em> and <em>Isolate</em>.</li>
         <li><strong>Search row:</strong> column, operator, value with the search button, and <code>Clear Filters</code> on the right.</li>
         <li><strong>Grid</strong> in the middle (the <strong>Dashboard</strong> opens in its own window), and the <strong>status bar</strong> with the sums at the bottom.</li>
@@ -1081,7 +1081,6 @@
         <li>After an update your settings are kept and the new properties are added automatically; a copy of the previous files is saved in Backups.</li>
         <li>To start again from scratch use <strong>Restore All Factory Settings...</strong> in the Configuration Editor (tab 9 <em>Application Settings</em>): BOM Viewer closes and opens with the factory settings next time. Saved presets are kept, a copy of everything goes to Backups, and unsaved changes in the editor are discarded.</li>
         <li>If a settings file is damaged, BOM Viewer opens with the factory settings, keeps a copy of the file and tells you once. If only part of a file can be read, the rest is used and the original is kept in Backups.</li>
-        <li>The license is checked each time BOM Viewer opens; you are told the expiry date the first time, then reminded once a day during the last 30 days.</li>
     </ul>
 
     <hr>
@@ -1178,6 +1177,10 @@
             <tr><th style="width: 15%;">Version</th><th>Description</th></tr>
         </thead>
         <tbody>
+            <tr>
+                <td>9.1</td>
+                <td><strong>Free</strong> and for <strong>Inventor 2025 or later</strong> again (tested on Inventor 2025, 2026 and 2027): no license expiry; <em>Privacy Policy...</em> in the Help menu.</td>
+            </tr>
             <tr>
                 <td>9.0</td>
                 <td><strong>Major release</strong> for <strong>Inventor 2027 or later</strong>: the scene of BOM Compare 3D and Overlay Compare in its own 3D window (the model in Inventor is never hidden), with its bar, the <code>3D</code> switch, Measure in a side panel and the new <strong>Section</strong> command; one selection shared by grid, 3D window and Inventor, with <em>Select Component Priority</em> / <em>Select Part Priority</em> as in Inventor; comparisons marked <em>not up to date</em> with a yellow band and a red <code>↻</code> instead of being lost; values changed in Inventor updated in the comparison without Play; <strong>Theme</strong> button in the command bar and background of the 3D views from Inventor; cursors for Measure and Section; Section with a box (also around the selection); Measure of components and parts (mass, center of gravity, minimum distance) and of the whole assembly; <strong>Markup</strong> to draw notes on the 3D view and copy or save it as a picture; marking menu with fixed places as in Inventor; Dashboard in its own window with Donut, Bars, Treemap and Pareto; virtual components as rows in BOM Compare 3D; <strong>Align</strong> to lay a moved Target on the Base on one part (green anchor in the 3D window); Part Compare pairs kept when you switch view or alignment, with a purple badge in the 3D window; 3D window and Part Compare remember their position and size; prehighlight and selected faces seen also behind other parts, as Inventor with Highlight Hidden Faces; selection priority icons of Inventor; warnings also in a box above the grid; dates sorted by date and Model Data sorted as in Inventor.</td>
