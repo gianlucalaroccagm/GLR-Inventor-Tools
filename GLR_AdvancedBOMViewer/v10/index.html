@@ -7,7 +7,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Guide: GLR Advanced BOM Viewer - v10.0</title>
+    <title>User Guide: GLR Advanced BOM Viewer - v10.0.1</title>
     <style>
         * {
             margin: 0;
@@ -425,7 +425,7 @@
         <div style="width: 125px;"></div>
     </div>
 
-    <div class="version-info"><strong>Version 10.0</strong> &mdash; User Guide</div>
+    <div class="version-info"><strong>Version 10.0.1</strong> &mdash; User Guide</div>
 
     <h2>Contents</h2>
     <ul class="toc">
@@ -926,7 +926,8 @@
         <li>The colors are temporary graphics: your files are never changed and Inventor's Undo list stays clean.</li>
         <li>The colors are shaded like real parts and show edges when Inventor's visual style shows them. A selected component keeps its color and gets edges in the selection color.</li>
         <li>Only the parts of the rows shown in the grid are colored: with a filter or a search the others keep their appearance.</li>
-        <li>Hidden, suppressed, reference, phantom and virtual components are not colored, nor are parts with more bodies than the limit set in the Configuration Editor (tab 10). The brightness of the 3D colors is set there too, and the <em>Surfaces</em> option colors parts without solid bodies by their visible surfaces.</li>
+        <li>Phantom parts have no row of their own, so they take the color of the row that contains them: always inside a purchased or inseparable assembly, and inside a normal sub-assembly while its row is closed. When you open that row they are not colored.</li>
+        <li>Hidden, suppressed, reference and virtual components are not colored, nor are parts with more bodies than the limit set in the Configuration Editor (tab 10). The brightness of the 3D colors is set there too, and the <em>Surfaces</em> option colors parts without solid bodies by their visible surfaces.</li>
     </ul>
     <p>Dashboard and 3D Heatmap are not available in Model Data and during the comparisons; the Dashboard is also off in Structured Multi-level.</p>
     <div class="beyond">
@@ -1061,9 +1062,10 @@
                 <li><em>Reference</em>, <em>hidden</em>: the part is Reference or hidden on that side.</li>
             </ul>
         </li>
+        <li><strong>Weld beads</strong> of a weldment count in the mass, volume, area and center of gravity of their assembly and are drawn in the scene, as in Inventor. They have no row, because they are not components of the BOM: when a bead changes, the status bar says <em>weld beads differ</em>. Cosmetic welds have no body and are not counted.</li>
         <li><strong>Virtual components</strong> are rows as in the BOM of Inventor and in BOM Compare. Nothing is drawn for them in the scene: their mass, volume and area are 0, the center of gravity is <em>N/A</em>, and they have no magnifier and no eye.</li>
         <li><strong>Shape tolerance</strong> (<strong>Method</strong> box: 0,005 %, 0,01 %, 0,05 % or 0,1 %) decides how small a difference of volume or area can be and still count as the same shape. Changing it after Play updates rows and scene at once. The values in the cells are always those of Inventor.</li>
-        <li>Main columns: the magnifier, <em>Show</em> (the eye), <em>Change</em>, <em>Thumbnail</em>, <em>Part Number</em>, <em>Occurrence Name</em> (the name in the model), <em>Detail</em> (what changed) and <em>Description</em>. Optional columns, shown at the start: <em>CoG</em> (center of gravity), <em>Item Mass</em>, <em>Item Volume</em>, <em>Item Area</em>, <em>BOM Structure</em>, <em>Reference</em>; hidden at the start: <em>Distance</em>, <em>Angle</em>, <em>File Name</em>, <em>File Path</em>, <em>Model State / Member</em>. Masses and volumes follow the rules of Inventor; a yellow triangle marks a value that Inventor has not updated (use <em>Rebuild All</em>).</li>
+        <li>Main columns: the magnifier, <em>Show</em> (the eye), <em>Change</em>, <em>Thumbnail</em>, <em>Part Number</em>, <em>Occurrence Name</em> (the name in the model), <em>Detail</em> (what changed) and <em>Description</em>. Optional columns, shown at the start: <em>CoG</em> (center of gravity), <em>Item Mass</em>, <em>Item Volume</em>, <em>Item Area</em>, <em>BOM Structure</em>, <em>Reference</em>; hidden at the start: <em>Distance</em>, <em>Angle</em>, <em>File Name</em>, <em>File Path</em>, <em>Model State / Member</em>. Masses and volumes follow the rules of Inventor; a yellow triangle marks a value that Inventor has not updated (use <em>Rebuild All</em>; if it stays the same, assign the material of the parts again).</li>
         <li>Click a <em>CoG</em> cell to measure from the origin; <strong>Ctrl+click</strong> a second <em>CoG</em> cell to measure between the two points: the X, Y and Z distances are drawn in the scene and written in the status bar.</li>
         <li>The magnifier column zooms on the parts of the row; the eye column (<em>Show</em>) shows or hides them (open, half or closed eye) and can be sorted. Right-click its header for <em>Undo Isolate</em>, <em>Show All</em>, <em>Hide All</em> and <em>Restore Model Visibility</em>.</li>
     </ul>
@@ -1501,6 +1503,10 @@
             <tr><th style="width: 15%;">Version</th><th>Description</th></tr>
         </thead>
         <tbody>
+            <tr>
+                <td>10.0.1</td>
+                <td>Corrections. <strong>Weldments</strong>: the weld beads count in mass, volume, area and center of gravity in BOM Compare 3D and Overlay Compare, and are drawn in the 3D window. Correct mass of weldments set as Reference. <strong>Components with the same name</strong> in the same assembly are compared, shown and selected one by one. <strong>3D Heatmap</strong>: Phantom parts inside purchased and inseparable assemblies take the color of their row. The yellow triangle no longer appears for differences that are only calculation rounding.</td>
+            </tr>
             <tr>
                 <td>10.0</td>
                 <td><strong>Major release: the history of your assembly.</strong> <strong>Snapshots</strong> keep the BOM, the shapes and the positions of the assembly in one file; the <strong>Timeline</strong> compares any two moments, also without the original files. Base and Target with clear boxes for file and moment, model state and position, remembered for each assembly; the eraser starts over; BOM Compare updates by itself. In the 3D window: <strong>Section</strong> with outlines and solid, shaded or hatched cut faces, that you can measure; <strong>design views</strong> of the model; filter and search from the funnel; badge of the hidden parts; arrows between the changes also in BOM Compare 3D; <em>Align</em> remembered for each file. Exact minimum and maximum distance between arcs, circles and edges. In the grid: <em>Edit</em> and <em>Filter by</em> in the row menu, <em>Search values</em> in the column filters, clearer status bar, <kbd>Ctrl</kbd>+<kbd>F</kbd> and <kbd>F1</kbd>, light background for the picture of the assembly. Excel and HTML files ready to print. Windows display scaling at 125% and 150%. This guide with pictures. Works until 31 December 2027.</td>
